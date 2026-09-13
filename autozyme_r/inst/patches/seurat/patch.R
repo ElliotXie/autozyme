@@ -432,7 +432,21 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
       SeuratObject::DefaultAssay(nn.matrix) <- assay
 
       if (compute.SNN) {
-        snn.matrix <- Seurat:::ComputeSNN(nn_ranked = nn.idx, prune = prune.SNN)
+        # Seurat 5.6 changed ComputeSNN's C++ signature:
+        #   <= 5.5 : ComputeSNN(nn_ranked = <double matrix>, prune)
+        #   >= 5.6 : ComputeSNN(nn_ranked = <IntegerMatrix>, prune, nthreads)
+        # The 2-arg call errors on 5.6, which used to drop the whole fast path
+        # into fallback *after* the kNN had already been computed (measured:
+        # ~8.5s of wasted work, making patched FindNeighbors ~1.8x slower than
+        # stock 5.6). Dispatch on the actual arity so one patch serves both.
+        # On <= 5.5 `snn_args` is identical to the previous call, so that path
+        # is unchanged.
+        snn_args <- list(nn_ranked = nn.idx, prune = prune.SNN)
+        if ("nthreads" %in% names(formals(Seurat:::ComputeSNN))) {
+          storage.mode(snn_args$nn_ranked) <- "integer"   # 5.6 wants IntegerMatrix
+          snn_args$nthreads <- n.cores
+        }
+        snn.matrix <- do.call(Seurat:::ComputeSNN, snn_args)
         rownames(snn.matrix) <- cell.names
         colnames(snn.matrix) <- cell.names
         snn.matrix <- SeuratObject::as.Graph(snn.matrix)
