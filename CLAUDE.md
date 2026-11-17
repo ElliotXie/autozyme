@@ -7,7 +7,7 @@ Autonomous CPU-side speed optimization of scientific computing functions. One ta
 - `autozyme_cli/` — the CLI framework. Install with `pip install -e autozyme_cli/`.
 - `autozyme_py/` — Python accelerator package (ships optimized patches).
 - `autozyme_r/` — R accelerator package (ships optimized patches).
-- `datasets/` — README + setup scripts. Actual data on HuggingFace: `elliotxie/autozyme-datasets`.
+- Data lives on HuggingFace: `elliotxie/autozyme-datasets` (download steps in `README.md`).
 
 ## How to use
 
