@@ -517,7 +517,12 @@ def _fast_rank_genes_groups(
 
     # Fast path: sparse + rest comparison
     if isinstance(X, CSBase):
-        X_csc = X.tocsc()
+        # Own copy: the presort below reorders entries in place. Stored zeros
+        # must go, as upstream's eliminate_zeros(): the kernels treat every
+        # stored entry as nonzero when ranking.
+        X_csc = X.tocsc(copy=True)
+        if not X_csc.data.all():
+            X_csc.eliminate_zeros()
         _presort_csc_columns(X_csc.indptr, X_csc.indices, X_csc.data)
 
         all_scores = np.empty((n_groups, n_genes_total), dtype=np.float64)
@@ -651,7 +656,9 @@ def _fast_rank_genes_groups(
                 group_nnz[gi] = X_bool[masks[gi]].sum(axis=0).A1 if isinstance(X, CSBase) else X_bool[masks[gi]].sum(axis=0)
             adata.uns[key_added]["pts"] = pd.DataFrame(
                 (group_nnz / gs).T, index=var_names, columns=groups_names)
-            overall_nnz = group_nnz.sum(axis=0, keepdims=True)
+            # "rest" is every cell outside the group, including cells of
+            # unselected groups, so count nonzeros over all cells.
+            overall_nnz = np.asarray(X_bool.sum(axis=0), dtype=np.float64).reshape(1, -1)
             adata.uns[key_added]["pts_rest"] = pd.DataFrame(
                 ((overall_nnz - group_nnz) / n_rest_arr).T, index=var_names, columns=groups_names)
 

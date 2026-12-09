@@ -129,6 +129,55 @@ def test_rank_genes_rankby_abs_full_output_matches_vanilla(clustered_adata):
         assert top_f == top_v, f"group {g}: top-{k} gene set diverged"
 
 
+def test_rank_genes_stored_zeros_match_vanilla(clustered_adata):
+    """Explicitly stored zeros must rank as zeros, like upstream.
+
+    Regression (2026-12-09): upstream calls ``eliminate_zeros()`` first; the
+    fast path ranked stored zeros as nonzero values, so scores and the top
+    genes diverged. The caller's matrix must also stay unchanged.
+    """
+    import autozyme
+    import numpy as np
+    import scanpy as sc
+
+    a = clustered_adata.copy()
+    a.X.data[::4] = 0  # stored, not eliminated
+    X_before = a.X.copy()
+    a_fast, a_vanilla = a.copy(), a.copy()
+    with autozyme.disabled():
+        sc.tl.rank_genes_groups(a_vanilla, groupby="group", method="wilcoxon")
+    sc.tl.rank_genes_groups(a_fast, groupby="group", method="wilcoxon")
+
+    rf, rv = a_fast.uns["rank_genes_groups"], a_vanilla.uns["rank_genes_groups"]
+    for g in rf["names"].dtype.names:
+        # per-gene scores (the order among equal scores is not pinned here)
+        fast = dict(zip(rf["names"][g], rf["scores"][g], strict=True))
+        vanilla = dict(zip(rv["names"][g], rv["scores"][g], strict=True))
+        assert fast == vanilla
+    np.testing.assert_array_equal(a_fast.X.data, X_before.data)
+
+
+def test_rank_genes_groups_subset_pts_rest_matches_vanilla(clustered_adata):
+    """With a ``groups`` subset, ``pts_rest`` covers every cell outside the group.
+
+    Regression (2026-12-09): the fast path counted only the selected groups'
+    nonzeros while dividing by all other cells, so ``pts_rest`` was too small.
+    """
+    import autozyme
+    import numpy as np
+    import scanpy as sc
+
+    a_fast, a_vanilla = clustered_adata.copy(), clustered_adata.copy()
+    kw = dict(groupby="group", method="wilcoxon", groups=["0", "1"], pts=True)
+    with autozyme.disabled():
+        sc.tl.rank_genes_groups(a_vanilla, **kw)
+    sc.tl.rank_genes_groups(a_fast, **kw)
+
+    rf, rv = a_fast.uns["rank_genes_groups"], a_vanilla.uns["rank_genes_groups"]
+    for key in ["pts", "pts_rest"]:
+        np.testing.assert_allclose(rf[key].to_numpy(), rv[key][rf[key].columns].to_numpy(), rtol=0, atol=1e-12)
+
+
 def test_rank_genes_zyme_false_delegates(clustered_adata):
     import scanpy as sc
 
