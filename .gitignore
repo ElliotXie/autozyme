@@ -54,3 +54,7 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Local agent instructions (not part of the public package)
+CLAUDE.md
+AGENTS.md
