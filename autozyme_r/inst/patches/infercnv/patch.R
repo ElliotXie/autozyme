@@ -468,11 +468,18 @@ if (requireNamespace("infercnv",       quietly = TRUE) &&
       pos_means <- gene_means[positive_idx]
       pred_log_var <- stats::predict(mean_var_spline, log(pos_means + 1))$y
       pos_sd <- sqrt(pmax(exp(pred_log_var) - 1, 0))
-      npos <- length(positive_idx)
-      draws <- matrix(stats::rnorm(npos * num_cells),
-                      nrow = npos, ncol = num_cells)
-      draws <- pos_means + pos_sd * draws
-      sim_cell_matrix[positive_idx, ] <- round(pmax(draws, 0))
+      # rnorm(1, m, s) returns m without drawing when s == 0 or m is
+      # infinite, so only the other genes consume draws (cell by cell).
+      draws_needed <- pos_sd > 0 & is.finite(pos_means)
+      fixed <- !draws_needed
+      if (any(fixed)) {
+        sim_cell_matrix[positive_idx[fixed], ] <- round(pmax(pos_means[fixed], 0))
+      }
+      if (any(draws_needed)) {
+        z <- matrix(stats::rnorm(sum(draws_needed) * num_cells), ncol = num_cells)
+        sim_cell_matrix[positive_idx[draws_needed], ] <-
+          round(pmax(pos_means[draws_needed] + pos_sd[draws_needed] * z, 0))
+      }
     }
 
     if (!is.null(dropout_logistic_params)) {
@@ -647,6 +654,29 @@ if (requireNamespace("infercnv",       quietly = TRUE) &&
   environment(fast_inferCNVBayesNet) <- .zyme_bayesnet_save_shim_env
 
   # ------- define_signif_tumor_subclusters: skip hclust in partition='none' -------
+  # Cells stay in input order within each group. CNV calls are unchanged; the
+  # heatmap cell order and dendrogram differ from infercnv's ward.D2 tree.
+  # hclust with all heights 0 and leaf order seq_along(labels); adjacent
+  # nodes merge level by level, so the depth is log2(n).
+  .zyme_flat_hclust <- function(labels) {
+    n <- length(labels)
+    merge <- matrix(0L, n - 1L, 2L)
+    nodes <- -seq_len(n)
+    k <- 0L
+    while (length(nodes) > 1L) {
+      m <- length(nodes)
+      npair <- m %/% 2L
+      rows <- k + seq_len(npair)
+      merge[rows, 1L] <- nodes[seq(1L, 2L * npair, by = 2L)]
+      merge[rows, 2L] <- nodes[seq(2L, 2L * npair, by = 2L)]
+      k <- k + npair
+      nodes <- if (m %% 2L) c(rows, nodes[m]) else rows
+    }
+    structure(list(merge = merge, height = rep(0, n - 1L), order = seq_len(n),
+                   labels = labels, method = "none", call = NULL,
+                   dist.method = "none"), class = "hclust")
+  }
+
   fast_define_signif_tumor_subclusters <- function(
       infercnv_obj, ..., cluster_by_groups = TRUE, partition_method = "leiden",
       per_chr_hmm_subclusters = FALSE, restrict_to_DE_genes = FALSE) {
@@ -676,7 +706,11 @@ if (requireNamespace("infercnv",       quietly = TRUE) &&
       tumor_group_idx <- tumor_groups[[tumor_group]]
       names(tumor_group_idx) <-
         colnames(infercnv_obj@expr.data[, tumor_group_idx, drop = FALSE])
-      res$hc[[tumor_group]] <- NULL
+      # A flat tree in input order lets plot_cnv() and the dendrogram
+      # writer run; groups of 1 or 2 cells keep no tree, as in infercnv.
+      if (length(tumor_group_idx) > 2L) {
+        res$hc[[tumor_group]] <- .zyme_flat_hclust(names(tumor_group_idx))
+      }
       res$subclusters[[tumor_group]] <- list()
       res$subclusters[[tumor_group]][[paste0(tumor_group, "_s1")]] <-
         tumor_group_idx
