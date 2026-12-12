@@ -1,0 +1,44 @@
+Package: infercnvFast
+Type: Package
+Title: Faster inferCNV: Infer Copy Number Variation from Single-Cell RNA-Seq Data
+Version: 1.30.0.1
+Date: 2023-12-01
+Authors@R: c( person("Elliot", "Xie", email = "xie227@wisc.edu", role = c("aut", "cre"), comment = "AutoZyme optimizations"), person("Timothy", "Tickle", email = "ttickle@broadinstitute.org", role = "aut"), person("Itay", "Tirosh", email = "tirosh@broadinstitute.org", role = "aut"), person("Christophe", "Georgescu", email = "cgeorges@broadinstitute.org", role = "aut"), person("Maxwell", "Brown", email = "mbrown@broadinstitute.org", role = "aut"), person("Brian", "Haas", email = "bhaas@broadinstitute.org", role = "aut")) 
+BugReports: https://github.com/ElliotXie/autozyme/issues
+Description: A faster standalone version of the Bioconductor package
+    inferCNV (Broad Institute), with hot internals rewritten by AutoZyme
+    (<doi:10.64898/2026.06.12.731250>). CNV calls match inferCNV 1.30.0.
+    Not affiliated with or endorsed by the Broad Institute.
+biocViews: Software, CopyNumberVariation, VariantDetection, StructuralVariation, GenomicVariation, Genetics, Transcriptomics, StatisticalMethod, Bayesian, HiddenMarkovModel, SingleCell
+Depends: R(>= 4.0)
+License: BSD_3_clause + file LICENSE
+LazyData: TRUE
+VignetteBuilder: knitr
+Suggests: BiocStyle, knitr, rmarkdown, testthat
+RoxygenNote: 7.2.3
+NeedsCompilation: yes
+SystemRequirements: JAGS 4.x.y
+Imports: Rcpp, matrixStats, graphics, grDevices, RColorBrewer, gplots, futile.logger, stats, utils, methods, ape, phyclust, Matrix, fastcluster, parallelDist, dplyr, HiddenMarkov, ggplot2, edgeR, coin, caTools, digest, RANN, igraph, reshape2, rjags, fitdistrplus, future, foreach, doParallel, Seurat, BiocGenerics, SummarizedExperiment, SingleCellExperiment, tidyr, parallel, coda, gridExtra, argparse
+URL: https://github.com/ElliotXie/autozyme, https://github.com/broadinstitute/inferCNV/wiki
+LinkingTo: Rcpp
+Collate: 
+    'RcppExports.R'
+    'SplatterScrape.R'
+    'data.R'
+    'inferCNV.R'
+    'inferCNV_BayesNet.R'
+    'inferCNV_HMM.R'
+    'inferCNV_constants.R'
+    'inferCNV_heatmap.R'
+    'inferCNV_hidden_spike.R'
+    'inferCNV_i3HMM.R'
+    'inferCNV_mask_non_DE.R'
+    'inferCNV_meanVarSim.R'
+    'inferCNV_ops.R'
+    'inferCNV_simple_sim.R'
+    'inferCNV_tumor_subclusters.R'
+    'inferCNV_tumor_subclusters.random_smoothed_trees.R'
+    'infercnv_sampling.R'
+    'noise_reduction.R'
+    'seurat_interaction.R'
+    'zzz_autozyme.R'
