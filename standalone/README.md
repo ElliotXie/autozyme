@@ -5,5 +5,6 @@ Faster standalone versions of packages whose upstream no longer takes changes. E
 | Package | Fork of | Language | Install |
 |---|---|---|---|
 | [infercnvFast](r/infercnvFast/) | inferCNV (Broad Institute) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/infercnvFast")` |
+| [SoupXFast](r/SoupXFast/) | SoupX | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/SoupXFast")` |
 
 Layout: `standalone/<language>/<name>Fast/`. Each fork keeps the original license and copyright notice, and states that it is not affiliated with the original authors.
