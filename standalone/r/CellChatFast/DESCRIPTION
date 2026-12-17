@@ -1,0 +1,57 @@
+Package: CellChatFast
+Type: Package
+Title: Faster CellChat: Inference and Analysis of Cell-Cell Communication
+Version: 2.2.0.9001.1
+Authors@R: c(person("Elliot", "Xie", email = "xie227@wisc.edu", role = c("aut", "cre"), comment = "AutoZyme optimizations"), person("Suoqin", "Jin", email = "sqjin@whu.edu.cn", role = "aut"))
+Description: A faster standalone version of CellChat (Suoqin Jin), with
+    computeCommunProb() rewritten by AutoZyme (<doi:10.64898/2026.06.12.731250>).
+    Based on CellChat 2.2.0.9001 (GitHub commit 75253cd).
+    An open source R tool that infers, visualizes and analyzes the cell-cell
+    communication networks from scRNA-seq and spatially resolved
+    transcriptomics data.
+    Not affiliated with or endorsed by the CellChat authors.
+URL: https://github.com/ElliotXie/autozyme, https://github.com/jinworks/CellChat
+BugReports: https://github.com/ElliotXie/autozyme/issues
+Depends: R (>= 3.6.0),dplyr,igraph,ggplot2
+License: GPL-3
+Encoding: UTF-8
+LazyData: TRUE
+Imports:
+    future,
+    future.apply,
+    pbapply,
+    irlba,
+    NMF (>= 0.23.0),
+    ggalluvial,
+    stringr,
+    svglite,
+    Matrix,
+    ggrepel, 
+    circlize (>= 0.4.12),
+    RColorBrewer,
+    cowplot,
+    methods,
+    ComplexHeatmap,
+    RSpectra,
+    Rcpp,
+    reticulate,
+    scales,
+    sna,
+    reshape2,
+    FNN,
+    shape,
+    BiocGenerics,
+    magrittr,
+    patchwork,
+    colorspace,
+    plyr,
+    ggpubr,
+    ggnetwork, 
+    BiocNeighbors,
+    plotly,shiny,bslib,
+    collapse
+LinkingTo: Rcpp, RcppEigen
+Suggests:
+    RhpcBLASctl, testthat, rmarkdown, knitr, roxygen2, Seurat (>= 4.0.0), SingleCellExperiment, SummarizedExperiment, purrr,uwot,gg.gap,wordcloud,bsicons,presto,tidyverse,tidyr,rlang
+RoxygenNote: 7.3.1
+VignetteBuilder: knitr
