@@ -1,10 +1,12 @@
 // [[Rcpp::depends(Rcpp)]]
 //
-// Fast replacement for miloR::calcNhoodDistance / miloR:::.calc_distance.
-// Bit-exact vs upstream (same per-nhood Euclidean accumulation order,
-// summed left-to-right over PCA columns) modulo fp reordering — concordance
-// is pearson=1.0, max_abs_diff=0 on dev tiers small/medium/large and OOD
-// tiers ood_large/ood_xlarge (see test_milor/memory/discoveries.md).
+// Fast replacement for miloR::calcNhoodDistance (inst/patches/milor/patch.R).
+// Same per-nhood Euclidean accumulation order as upstream (summed
+// left-to-right over PCA columns). Bit-identical on arm64 macOS; on x86_64
+// upstream's R sum() accumulates in long double, so values differ by
+// <= ~1e-14 there. Concordance pearson=1.0, max_abs_diff=0 (8 decimals) on
+// dev tiers small/medium/large and OOD tiers ood_large/ood_xlarge (see
+// test_milor/memory/discoveries.md).
 //
 // Wins lifted from converged optimization (rounds 1-14 in test_milor):
 //   * Pure-C++ per-nhood pairwise Euclidean — replaces `sapply` + `stats::dist`
@@ -16,19 +18,21 @@
 //     ~70 unique sizes on dev small vs 1356 nhoods → 20x fewer SEXP allocs.
 //     Safe because dgCMatrix consumers treat slots read-only; R's
 //     copy-on-modify semantics catch any pathological writer.
-//   * Share NULL Dimnames across nhoods — Milo downstream (graphSpatialFDR,
-//     testNhoods) indexes per-nhood distances positionally, never by name.
-//     Cell-name slicing was ~5% of small-tier wall.
+//   * Per-nhood Dimnames as upstream: the nhood's cell names (rownames of
+//     the reduced dimension) as both rownames and colnames, one shared
+//     character vector per nhood. The main thread attaches them while the
+//     worker threads compute distances, so they add no serial time at
+//     threads > 1. graphSpatialFDR (k-distance) needs them for its named
+//     branch.
 //   * std::thread parallel pdist (work-stealing on an atomic counter over
 //     nhoods). Heterogeneous nhood sizes → free load balancing. Apple Clang
 //     ships no libomp by default so std::thread is the portable choice;
 //     no `-fopenmp` needed at build time.
 //
 // Threading: n_threads is taken as an explicit argument from R. The R-side
-// wrapper calls autozyme::auto_threads() which honors AUTOZYME_THREADS env
-// var, getOption("autozyme.threads"), or hardware default (capped at 16).
-// .ensure_task_thread_env() in verify_patch wires ZYME_THREADS through to
-// AUTOZYME_THREADS so attest's --threads flag actually drives the C++ pool.
+// wrapper calls autozyme::auto_threads(), which honors ZYME_THREADS /
+// AUTOZYME_THREADS / OMP_NUM_THREADS, getOption("autozyme.threads"), else a
+// conservative hardware default, so attest's --threads drives the pool.
 //
 // Outcome B disclosure: miloR 2.9.1's `calcNhoodDistance` is strictly
 // serial (sapply, no BPPARAM hook). The parallel layer added here is a
@@ -74,67 +78,6 @@ static void pdist_into(const double* rd_px, int N, int d,
   }
 }
 
-// Single-thread variant used by fast_pdist_one (called by the .calc_distance
-// namespace patch — preserves the direct internal-API speedup for any
-// downstream caller that reaches the helper bypassing calcNhoodDistance).
-static S4 build_dgC_one(const double* rd_px, int N, int d,
-                       const int* row_idx, int n,
-                       SEXP cell_names_sexp,
-                       std::vector<double>& y_buf) {
-  CharacterVector rn_slice(n);
-  if (cell_names_sexp != R_NilValue && TYPEOF(cell_names_sexp) == STRSXP) {
-    SEXP cn = cell_names_sexp;
-    for (int t = 0; t < n; t++) rn_slice[t] = STRING_ELT(cn, row_idx[t]);
-  } else {
-    for (int t = 0; t < n; t++) rn_slice[t] = NA_STRING;
-  }
-
-  y_buf.resize((size_t)n * (size_t)d);
-  for (int t = 0; t < n; t++) {
-    int idx = row_idx[t];
-    double* y_row = y_buf.data() + (size_t)t * d;
-    for (int k = 0; k < d; k++) y_row[k] = rd_px[(R_xlen_t)k * N + idx];
-  }
-
-  R_xlen_t total = (R_xlen_t)n * (R_xlen_t)n;
-  IntegerVector i_vec(total);
-  IntegerVector p_vec(n + 1);
-  NumericVector x_vec(total);
-
-  for (int jc = 0; jc < n; jc++) {
-    int base = jc * n;
-    p_vec[jc] = base;
-    for (int ir = 0; ir < n; ir++) i_vec[base + ir] = ir;
-  }
-  p_vec[n] = total;
-
-  double* x_px = x_vec.begin();
-  const double* yb = y_buf.data();
-  for (int jc = 0; jc < n - 1; jc++) {
-    const double* y_jc = yb + (size_t)jc * d;
-    for (int ir = jc + 1; ir < n; ir++) {
-      const double* y_ir = yb + (size_t)ir * d;
-      double s = 0.0;
-      for (int k = 0; k < d; k++) {
-        double dv = y_ir[k] - y_jc[k];
-        s += dv * dv;
-      }
-      double v = std::sqrt(s);
-      x_px[(R_xlen_t)jc * n + ir] = v;
-      x_px[(R_xlen_t)ir * n + jc] = v;
-    }
-  }
-
-  S4 out("dgCMatrix");
-  out.slot("i") = i_vec;
-  out.slot("p") = p_vec;
-  out.slot("x") = x_vec;
-  out.slot("Dim") = IntegerVector::create(n, n);
-  out.slot("Dimnames") = List::create(rn_slice, rn_slice);
-  out.slot("factors") = List::create();
-  return out;
-}
-
 static S4 build_dgC_empty(SEXP cell_names_sexp, const int* row_idx, int n) {
   // Used for n == 0 and n == 1.
   if (n == 0) {
@@ -163,16 +106,50 @@ static S4 build_dgC_empty(SEXP cell_names_sexp, const int* row_idx, int n) {
   return out;
 }
 
-// Single-matrix entry point used by the .calc_distance namespace patch.
-// [[Rcpp::export]]
-S4 fast_milor_pdist_one(NumericMatrix in_x, SEXP row_names) {
-  int n = in_x.nrow();
-  int d = in_x.ncol();
-  std::vector<int> idx(n);
-  for (int t = 0; t < n; t++) idx[t] = t;
-  if (n <= 1) return build_dgC_empty(row_names, idx.data(), n);
-  std::vector<double> y_buf;
-  return build_dgC_one(REAL(in_x), n, d, idx.data(), n, row_names, y_buf);
+// Helpers for attaching per-nhood Dimnames (the nhood's cell names on both
+// axes, as upstream's sparseMatrix(dimnames = list(rn, rn))) from the main
+// thread while the distance workers run. Plain R C API only, so an R error
+// can be caught by R_UnwindProtect.
+struct MilorNamesCtx {
+  SEXP out;
+  SEXP cell_names;
+  const int* row_idx_packed;
+  const int* starts;
+  const int* n_per;
+  int nh_n;
+};
+
+struct MilorJoinCtx {
+  std::vector<std::thread>* workers;
+  std::atomic<int>* next_nh;
+  int nh_n;
+};
+
+static SEXP milor_attach_names(void* data) {
+  MilorNamesCtx* ctx = static_cast<MilorNamesCtx*>(data);
+  SEXP dimnames_sym = Rf_install("Dimnames");
+  for (int X = 0; X < ctx->nh_n; X++) {
+    int n = ctx->n_per[X];
+    if (n <= 1) continue;  // 0/1-cell nhoods are built by build_dgC_empty
+    const int* row_idx = ctx->row_idx_packed + ctx->starts[X];
+    SEXP rn = PROTECT(Rf_allocVector(STRSXP, n));
+    for (int t = 0; t < n; t++) SET_STRING_ELT(rn, t, STRING_ELT(ctx->cell_names, row_idx[t]));
+    SEXP dn = PROTECT(Rf_allocVector(VECSXP, 2));
+    SET_VECTOR_ELT(dn, 0, rn);
+    SET_VECTOR_ELT(dn, 1, rn);
+    R_do_slot_assign(VECTOR_ELT(ctx->out, X), dimnames_sym, dn);
+    UNPROTECT(2);
+  }
+  return R_NilValue;
+}
+
+static void milor_join_on_jump(void* data, Rboolean jump) {
+  if (!jump) return;
+  MilorJoinCtx* ctx = static_cast<MilorJoinCtx*>(data);
+  ctx->next_nh->store(ctx->nh_n);
+  for (auto& th : *ctx->workers) {
+    if (th.joinable()) th.join();
+  }
 }
 
 // Batch entry point used by the calcNhoodDistance namespace patch.
@@ -225,10 +202,11 @@ List fast_milor_pdist_batch(NumericMatrix rd_mat, IntegerMatrix non_zero,
   std::vector<double*> x_ptrs(nh_n, nullptr);
   std::vector<int> n_per(nh_n, 0);
 
-  // One shared Dimnames object: Milo downstream consumers index per-nhood
-  // distances positionally, not by name, so per-nhood cell-name slicing is
-  // dead work.
-  List null_dimnames = List::create(R_NilValue, R_NilValue);
+  // Dimnames match upstream (sparseMatrix(dimnames = list(rn, rn))): the
+  // nhood's cell names, one character vector shared by rows and columns, or
+  // NULL dimnames when the reduced dimension has no rownames.
+  const bool have_names =
+      cell_names != R_NilValue && TYPEOF(cell_names) == STRSXP;
 
   std::unordered_map<int, IntegerVector> i_cache, p_cache, dim_cache;
   auto get_i = [&](int n) -> IntegerVector& {
@@ -277,7 +255,8 @@ List fast_milor_pdist_batch(NumericMatrix rd_mat, IntegerMatrix non_zero,
     dgc.slot("p") = get_p(n);
     dgc.slot("x") = x_vec;
     dgc.slot("Dim") = get_dim(n);
-    dgc.slot("Dimnames") = null_dimnames;
+    // Named Dimnames are attached in phase 2, while the workers compute.
+    dgc.slot("Dimnames") = List::create(R_NilValue, R_NilValue);
     out[X] = dgc;
 
     x_ptrs[X] = x_vec.begin();
@@ -304,6 +283,22 @@ List fast_milor_pdist_batch(NumericMatrix rd_mat, IntegerMatrix non_zero,
     }
   };
   for (unsigned int t = 0; t + 1 < n_workers; t++) workers.emplace_back(worker);
+
+  // While the workers compute, the main thread (the only one that touches
+  // the R API) attaches each nhood's cell names; it then joins the pool.
+  // Workers only write the preallocated x buffers, and R's GC does not move
+  // objects. If R signals an error here, the cleanup stops and joins the
+  // workers before the error unwinds past this frame.
+  if (have_names) {
+    MilorNamesCtx names_ctx{out, cell_names, row_idx_packed.data(),
+                            starts.data(), n_per.data(), nh_n};
+    MilorJoinCtx join_ctx{&workers, &next_nh, nh_n};
+    SEXP cont = PROTECT(R_MakeUnwindCont());
+    R_UnwindProtect(milor_attach_names, &names_ctx,
+                    milor_join_on_jump, &join_ctx, cont);
+    UNPROTECT(1);
+  }
+
   worker();
   for (auto& th : workers) th.join();
 

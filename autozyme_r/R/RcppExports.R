@@ -129,10 +129,6 @@ zyme_fill_dcast <- function(row_codes, col_codes, counts, n_rows, n_cols) {
     .Call(`_autozyme_zyme_fill_dcast`, row_codes, col_codes, counts, n_rows, n_cols)
 }
 
-fast_milor_pdist_one <- function(in_x, row_names) {
-    .Call(`_autozyme_fast_milor_pdist_one`, in_x, row_names)
-}
-
 fast_milor_pdist_batch <- function(rd_mat, non_zero, nh_n, cell_names, n_threads) {
     .Call(`_autozyme_fast_milor_pdist_batch`, rd_mat, non_zero, nh_n, cell_names, n_threads)
 }
@@ -287,6 +283,18 @@ az_dense_group_summary_cpp <- function(x, groups, ngroups, detected_threshold = 
 
 zyme_soft_assignment <- function(X, C, sigma) {
     .Call(`_autozyme_zyme_soft_assignment`, X, C, sigma)
+}
+
+soupx_p_adjust_BH_matrix <- function(mat) {
+    .Call(`_autozyme_soupx_p_adjust_BH_matrix`, mat)
+}
+
+soupx_cell_cluster_agg_dense <- function(cellObs_i, cellObs_p, cellObs_x, nG, cluster_per_cell, nC) {
+    .Call(`_autozyme_soupx_cell_cluster_agg_dense`, cellObs_i, cellObs_p, cellObs_x, nG, cluster_per_cell, nC)
+}
+
+soupx_expand_core <- function(cellObs_i, cellObs_p, cellObs_x, nG, clust_per_cell, nC, ws_norm, nSoup_mat) {
+    .Call(`_autozyme_soupx_expand_core`, cellObs_i, cellObs_p, cellObs_x, nG, clust_per_cell, nC, ws_norm, nSoup_mat)
 }
 
 nb_Dd_cpp <- function(y, mu, theta_log, wt, level) {

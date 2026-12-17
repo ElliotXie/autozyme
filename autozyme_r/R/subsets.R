@@ -45,11 +45,13 @@
   infercnv        = "infercnv",
   maftools        = "maftools",
   mast            = "MAST",
+  milor           = "miloR",
   nichenetr       = "nichenetr",
   rctd            = "spacexr",
   scriabin        = "scriabin",
   seurat          = "Seurat",
   slingshot       = "slingshot",
+  soupx           = "SoupX",
   tradeseq        = "tradeSeq",
   vegan           = "vegan",
   wgcna           = "WGCNA"

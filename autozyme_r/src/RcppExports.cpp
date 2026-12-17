@@ -531,18 +531,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// fast_milor_pdist_one
-S4 fast_milor_pdist_one(NumericMatrix in_x, SEXP row_names);
-RcppExport SEXP _autozyme_fast_milor_pdist_one(SEXP in_xSEXP, SEXP row_namesSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type in_x(in_xSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type row_names(row_namesSEXP);
-    rcpp_result_gen = Rcpp::wrap(fast_milor_pdist_one(in_x, row_names));
-    return rcpp_result_gen;
-END_RCPP
-}
 // fast_milor_pdist_batch
 List fast_milor_pdist_batch(NumericMatrix rd_mat, IntegerMatrix non_zero, int nh_n, SEXP cell_names, int n_threads);
 RcppExport SEXP _autozyme_fast_milor_pdist_batch(SEXP rd_matSEXP, SEXP non_zeroSEXP, SEXP nh_nSEXP, SEXP cell_namesSEXP, SEXP n_threadsSEXP) {
@@ -1152,6 +1140,51 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// soupx_p_adjust_BH_matrix
+NumericMatrix soupx_p_adjust_BH_matrix(NumericMatrix mat);
+RcppExport SEXP _autozyme_soupx_p_adjust_BH_matrix(SEXP matSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type mat(matSEXP);
+    rcpp_result_gen = Rcpp::wrap(soupx_p_adjust_BH_matrix(mat));
+    return rcpp_result_gen;
+END_RCPP
+}
+// soupx_cell_cluster_agg_dense
+NumericMatrix soupx_cell_cluster_agg_dense(IntegerVector cellObs_i, IntegerVector cellObs_p, NumericVector cellObs_x, int nG, IntegerVector cluster_per_cell, int nC);
+RcppExport SEXP _autozyme_soupx_cell_cluster_agg_dense(SEXP cellObs_iSEXP, SEXP cellObs_pSEXP, SEXP cellObs_xSEXP, SEXP nGSEXP, SEXP cluster_per_cellSEXP, SEXP nCSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_i(cellObs_iSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_p(cellObs_pSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type cellObs_x(cellObs_xSEXP);
+    Rcpp::traits::input_parameter< int >::type nG(nGSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cluster_per_cell(cluster_per_cellSEXP);
+    Rcpp::traits::input_parameter< int >::type nC(nCSEXP);
+    rcpp_result_gen = Rcpp::wrap(soupx_cell_cluster_agg_dense(cellObs_i, cellObs_p, cellObs_x, nG, cluster_per_cell, nC));
+    return rcpp_result_gen;
+END_RCPP
+}
+// soupx_expand_core
+List soupx_expand_core(IntegerVector cellObs_i, IntegerVector cellObs_p, NumericVector cellObs_x, int nG, IntegerVector clust_per_cell, int nC, NumericVector ws_norm, NumericMatrix nSoup_mat);
+RcppExport SEXP _autozyme_soupx_expand_core(SEXP cellObs_iSEXP, SEXP cellObs_pSEXP, SEXP cellObs_xSEXP, SEXP nGSEXP, SEXP clust_per_cellSEXP, SEXP nCSEXP, SEXP ws_normSEXP, SEXP nSoup_matSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_i(cellObs_iSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_p(cellObs_pSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type cellObs_x(cellObs_xSEXP);
+    Rcpp::traits::input_parameter< int >::type nG(nGSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type clust_per_cell(clust_per_cellSEXP);
+    Rcpp::traits::input_parameter< int >::type nC(nCSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type ws_norm(ws_normSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type nSoup_mat(nSoup_matSEXP);
+    rcpp_result_gen = Rcpp::wrap(soupx_expand_core(cellObs_i, cellObs_p, cellObs_x, nG, clust_per_cell, nC, ws_norm, nSoup_mat));
+    return rcpp_result_gen;
+END_RCPP
+}
 // nb_Dd_cpp
 List nb_Dd_cpp(NumericVector y, NumericVector mu, double theta_log, NumericVector wt, int level);
 RcppExport SEXP _autozyme_nb_Dd_cpp(SEXP ySEXP, SEXP muSEXP, SEXP theta_logSEXP, SEXP wtSEXP, SEXP levelSEXP) {
@@ -1285,7 +1318,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_fast_cell_prob_cpp", (DL_FUNC) &_autozyme_fast_cell_prob_cpp, 2},
     {"_autozyme_fast_viterbi_adj_cpp", (DL_FUNC) &_autozyme_fast_viterbi_adj_cpp, 5},
     {"_autozyme_zyme_fill_dcast", (DL_FUNC) &_autozyme_zyme_fill_dcast, 5},
-    {"_autozyme_fast_milor_pdist_one", (DL_FUNC) &_autozyme_fast_milor_pdist_one, 2},
     {"_autozyme_fast_milor_pdist_batch", (DL_FUNC) &_autozyme_fast_milor_pdist_batch, 5},
     {"_autozyme_az_blas_gemm", (DL_FUNC) &_autozyme_az_blas_gemm, 6},
     {"_autozyme_az_blas_crossprod", (DL_FUNC) &_autozyme_az_blas_crossprod, 3},
@@ -1325,6 +1357,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_dgc_group_summary_cpp", (DL_FUNC) &_autozyme_az_dgc_group_summary_cpp, 4},
     {"_autozyme_az_dense_group_summary_cpp", (DL_FUNC) &_autozyme_az_dense_group_summary_cpp, 5},
     {"_autozyme_zyme_soft_assignment", (DL_FUNC) &_autozyme_zyme_soft_assignment, 3},
+    {"_autozyme_soupx_p_adjust_BH_matrix", (DL_FUNC) &_autozyme_soupx_p_adjust_BH_matrix, 1},
+    {"_autozyme_soupx_cell_cluster_agg_dense", (DL_FUNC) &_autozyme_soupx_cell_cluster_agg_dense, 6},
+    {"_autozyme_soupx_expand_core", (DL_FUNC) &_autozyme_soupx_expand_core, 8},
     {"_autozyme_nb_Dd_cpp", (DL_FUNC) &_autozyme_nb_Dd_cpp, 5},
     {"_autozyme_nb_dDeta_log_cpp", (DL_FUNC) &_autozyme_nb_dDeta_log_cpp, 5},
     {"_autozyme_linkinv_log_cpp", (DL_FUNC) &_autozyme_linkinv_log_cpp, 1},
