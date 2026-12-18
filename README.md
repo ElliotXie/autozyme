@@ -41,7 +41,7 @@ Three steps in either language: **install**, **activate** a package, then call i
 # install
 remotes::install_github("ElliotXie/autozyme", subdir = "autozyme_r")
 
-# activate  (Seurat, InferCNV, cellchat, and more)
+# activate  (Seurat, InferCNV, CellChat, SoupX, and more)
 library(autozyme)
 autozyme::activate("seurat")
 
@@ -66,6 +66,15 @@ sc.tl.rank_genes_groups(adata, "leiden")
 ```
 
 Activate as many packages as you need. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list every available patch.
+
+### New patches
+
+| Patch | Speeds up | Speedup | Measured against | Activate |
+|---|---|---|---|---|
+| `milor` | miloR `calcNhoodDistance()` | **221–372×** on 1 thread, up to 902× on 8 | miloR 2.9.1 | `autozyme::activate("milor")` |
+| `soupx` | SoupX `autoEstCont()` + `adjustCounts()` | **11–19×** on 1 thread | SoupX 1.6.2 | `autozyme::activate("soupx")` |
+
+Linux (Intel Xeon Gold 6448Y), five single-cell datasets each. miloR distances match upstream within 1.4e-14; SoupX gives the same rho and sparse structure, with corrected counts within 4.6e-13. The same SoupX speedups also ship as the drop-in [fastSoupX](standalone/r/fastSoupX/).
 
 ## Optimizing a new function
 

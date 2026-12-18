@@ -1,6 +1,6 @@
 // C++ kernels for the soupx patch (inst/patches/soupx/patch.R).
 // These are the kernels of the kept AutoZyme implementation (task test_soupx,
-// round 31), unchanged; the same kernels ship in the standalone SoupXFast
+// round 31), unchanged; the same kernels ship in the standalone fastSoupX
 // package. Each kernel matches the R wrapper in patch.R that calls it.
 // Header-only Rcpp, single-threaded.
 

@@ -1,8 +1,8 @@
 # Patch for SoupX::autoEstCont + SoupX::adjustCounts.
 #
 # Lifted from autozyme task `test_soupx` (round 31, a50149e). Kernels live in
-# src/soupx.cpp. The same code ships as the standalone package SoupXFast
-# (standalone/r/SoupXFast in AutoZyme Public); this patch applies it to an
+# src/soupx.cpp. The same code ships as the standalone package fastSoupX
+# (standalone/r/fastSoupX in AutoZyme Public); this patch applies it to an
 # installed SoupX.
 #
 # Replaced functions: adjustCounts, expandClusters, quickMarkers,
