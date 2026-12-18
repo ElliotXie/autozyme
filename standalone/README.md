@@ -7,5 +7,6 @@ Faster standalone versions of packages whose upstream no longer takes changes. E
 | [fastinfercnv](r/fastinfercnv/) | inferCNV (Broad Institute) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastinfercnv")` |
 | [fastSoupX](r/fastSoupX/) | SoupX | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastSoupX")` |
 | [fastCellChat](r/fastCellChat/) | CellChat (`computeCommunProb`) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastCellChat")` |
+| [fastmonocle](r/fastmonocle/) | Monocle 2 (`orderCells`) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastmonocle", repos = BiocManager::repositories())` |
 
 Layout: `standalone/<language>/fast<name>/`. Each fork keeps the original license and copyright notice, and states that it is not affiliated with the original authors.
