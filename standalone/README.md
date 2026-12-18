@@ -4,8 +4,8 @@ Faster standalone versions of packages whose upstream no longer takes changes. E
 
 | Package | Fork of | Language | Install |
 |---|---|---|---|
-| [infercnvFast](r/infercnvFast/) | inferCNV (Broad Institute) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/infercnvFast")` |
-| [SoupXFast](r/SoupXFast/) | SoupX | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/SoupXFast")` |
-| [CellChatFast](r/CellChatFast/) | CellChat (`computeCommunProb`) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/CellChatFast")` |
+| [fastinfercnv](r/fastinfercnv/) | inferCNV (Broad Institute) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastinfercnv")` |
+| [fastSoupX](r/fastSoupX/) | SoupX | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastSoupX")` |
+| [fastCellChat](r/fastCellChat/) | CellChat (`computeCommunProb`) | R | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastCellChat")` |
 
-Layout: `standalone/<language>/<name>Fast/`. Each fork keeps the original license and copyright notice, and states that it is not affiliated with the original authors.
+Layout: `standalone/<language>/fast<name>/`. Each fork keeps the original license and copyright notice, and states that it is not affiliated with the original authors.
