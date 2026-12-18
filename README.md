@@ -1,6 +1,6 @@
 # AutoZyme
 
-**AutoZyme** is an autonomous multi-agent framework that speeds up scientific software on CPUs while preserving the original results. Install **AutoZyme-Library** for drop-in accelerators of Seurat, Scanpy, and 30+ packages, or run the framework to optimize a function it doesn't ship yet.
+**AutoZyme** is an autonomous multi-agent framework that makes scientific software run faster on ordinary CPUs while keeping its results. It has sped up 45 functions across Seurat, Scanpy and 30+ other packages, by up to 2,411×. Install **AutoZyme-Library** for drop-in accelerators, or run the framework to optimize a function it doesn't ship yet.
 
 <!-- TODO: point docs badge -> docs site once a stable docs URL is chosen (currently placeholder #) -->
 [![Preprint](https://img.shields.io/badge/preprint-bioRxiv-brightgreen)](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1)
@@ -8,6 +8,28 @@
 [![Website](https://img.shields.io/badge/website-autozyme.com-1f6feb)](https://www.autozyme.com)
 [![Datasets](https://img.shields.io/badge/datasets-HuggingFace-ffce1c?logo=huggingface&logoColor=white)](https://huggingface.co/datasets/elliotxie/autozyme-datasets)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/speedups_dark.svg">
+  <img alt="AutoZyme speedups per function, log scale, from 5x to 580x" src="docs/img/speedups_light.svg">
+</picture>
+
+Benchmarks from the [preprint](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1) (Figure 2): Windows 11, AMD Ryzen 9 7950X, 4 threads, median of 3 runs; Seurat and Scanpy on 208k PBMCs, other tools on their own benchmark data. Each row names the upstream version we measured; "now" is the current release. Every speedup keeps the output within the task's concordance check.
+
+† The current release added its own speedup for this function. Measured against it: Seurat 6.0 FindAllMarkers 1.3× (1 thread) to 4× (8 threads), RunPCA 5.6–5.9×, ScaleData 2–4×, FindVariableFeatures 5.3–6.7×; Scanpy 1.13 rank_genes_groups 6–17× over its new illico backend, pca 1.8–6.8× over `covariance_eigh`, highly_variable_genes (seurat_v3, batch) 4.3–7.9× and scale 3.3–3.8× on one thread.
+
+## Drop-in fast packages
+
+Install one of these in place of the original package and run the same code. Same functions, same arguments, same results.
+
+| Package | Replaces | Speedup | Measured against | Install |
+|---|---|---|---|---|
+| [fastmonocle](standalone/r/fastmonocle/) | Monocle 2 `orderCells()` | **42–2,411×**, peak memory O(N²) → near linear | monocle 2.42.0 (current) | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastmonocle", repos = BiocManager::repositories())` |
+| [fastinfercnv](standalone/r/fastinfercnv/) | inferCNV `run(HMM = TRUE)` | **14–45×** | infercnv 1.30.0 (current) | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastinfercnv")` |
+| [fastCellChat](standalone/r/fastCellChat/) | CellChat `computeCommunProb()` | **5.5–37×**, identical output | CellChat GitHub `main` (`75253cd`, current) | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastCellChat")` |
+| [fastSoupX](standalone/r/fastSoupX/) | SoupX `autoEstCont()` + `adjustCounts()` | **8–19×** | SoupX 1.6.2 (current) | `remotes::install_github("ElliotXie/autozyme", subdir = "standalone/r/fastSoupX")` |
+
+Linux (Intel Xeon Gold 6448Y), one thread. Each package README has the full timing table and how its output compares with the original.
 
 ## Using pre-built patches
 
