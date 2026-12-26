@@ -1,0 +1,11 @@
+patch	package_version	tier	threads	platform	dataset	variant	status	n_reps	sec_reps	sec_mean	sec_median	mem_reps	mem_mean	mem_median	speedup_x_reps	speedup_x_mean	speedup_x_median	pass_rate	metrics_json_median	fw_versions	ts_first	ts_last	thread_scaling
+bayesprism	BayesPrism 2.2.3	large	1	Linux	bmmc_hca	baseline	ok	2	327.431, 333.784	330.608	330.608									0.3.1	2026-12-26 19:17:49	2026-12-26 19:24:54	scale
+bayesprism	BayesPrism 2.2.3	large	1	Linux	bmmc_hca	patched	ok	2	71.757, 71.504	71.631	71.631				4.607, 4.624	4.615	4.615	1	{"cpu_per_wall_1t":0.884861,"fit_exact":1,"rng_exact":1}	0.3.1	2026-12-26 19:19:14	2026-12-26 19:26:18	scale
+bayesprism	BayesPrism 2.2.3	medium	1	Linux	gastrulation_pijuansala	baseline	ok	2	187.544, 186.358	186.951	186.951									0.3.1	2026-12-26 19:15:24	2026-12-26 19:19:44	scale
+bayesprism	BayesPrism 2.2.3	medium	1	Linux	gastrulation_pijuansala	patched	ok	2	57.840, 58.113	57.976	57.976				3.232, 3.217	3.225	3.225	1	{"cpu_per_wall_1t":0.898516,"fit_exact":1,"rng_exact":1}	0.3.1	2026-12-26 19:16:32	2026-12-26 19:20:53	scale
+bayesprism	BayesPrism 2.2.3	ood_xlarge	1	Linux	heart_adult	baseline	ok	2	509.181, 505.115	507.148	507.148									0.3.1	2026-12-26 19:20:48	2026-12-26 19:30:58	scale
+bayesprism	BayesPrism 2.2.3	ood_xlarge	1	Linux	heart_adult	patched	ok	2	84.234, 84.095	84.165	84.165				6.021, 6.031	6.026	6.026	1	{"cpu_per_wall_1t":0.919194,"fit_exact":1,"rng_exact":1}	0.3.1	2026-12-26 19:22:26	2026-12-26 19:32:35	scale
+bayesprism	BayesPrism 2.2.3	ood_large	1	Linux	pbmc200k_glaucoma	baseline	ok	2	398.304, 397.382	397.843	397.843									0.3.1	2026-12-26 19:18:58	2026-12-26 19:27:32	scale
+bayesprism	BayesPrism 2.2.3	ood_large	1	Linux	pbmc200k_glaucoma	patched	ok	2	96.908, 96.856	96.882	96.882				4.105, 4.108	4.106	4.106	1	{"cpu_per_wall_1t":0.925985,"fit_exact":1,"rng_exact":1}	0.3.1	2026-12-26 19:20:48	2026-12-26 19:29:22	scale
+bayesprism	BayesPrism 2.2.3	small	1	Linux	pbmc_hao	baseline	ok	2	87.022, 87.388	87.205	87.205									0.3.1	2026-12-26 19:13:45	2026-12-26 19:15:45	scale
+bayesprism	BayesPrism 2.2.3	small	1	Linux	pbmc_hao	patched	ok	2	12.901, 13.061	12.981	12.981				6.759, 6.677	6.718	6.718	1	{"cpu_per_wall_1t":0.477358,"fit_exact":1,"rng_exact":1}	0.3.1	2026-12-26 19:14:11	2026-12-26 19:16:11	scale

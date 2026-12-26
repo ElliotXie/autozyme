@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autozyme"
-version = "0.3.2"
+version = "0.3.3"
 description = "Drop-in accelerators for scientific Python packages"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -79,16 +79,22 @@ autozyme = ["scanpy_*/speedups_finalized.tsv"]
 "autozyme.cell2location"          = ["speedups_finalized.tsv"]
 "autozyme.cellphonedb"            = ["speedups_finalized.tsv"]
 "autozyme.dipy"                   = ["speedups_finalized.tsv"]
+"autozyme.ete4"                   = ["*.c", "*.h", "speedups_finalized.tsv"]
 "autozyme.fipy"                   = ["speedups_finalized.tsv"]
+"autozyme.harmonypy"              = ["_harmony_fast.cpp", "speedups_finalized.tsv"]
 "autozyme.lifelines"              = ["speedups_finalized.tsv"]
 "autozyme.mdanalysis_rmsd"        = ["speedups_finalized.tsv"]
 "autozyme.obspy"                  = ["speedups_finalized.tsv"]
+"autozyme.orthofinder"            = ["*.c", "speedups_finalized.tsv"]
+"autozyme.palantir"               = ["_palantir_fast.c", "speedups_finalized.tsv"]
+"autozyme.pertpy"                 = ["speedups_finalized.tsv"]
 "autozyme.prody"                  = ["speedups_finalized.tsv"]
 "autozyme.sarsen"                 = ["speedups_finalized.tsv"]
 "autozyme.sccoda"                 = ["speedups_finalized.tsv"]
 "autozyme.scvelo"                 = ["speedups_finalized.tsv"]
 "autozyme.squidpy_cooccurrence"   = ["speedups_finalized.tsv"]
 "autozyme.statsmodels"            = ["speedups_finalized.tsv"]
+"autozyme.treetime"               = ["speedups_finalized.tsv"]
 "autozyme.xclim"                  = ["speedups_finalized.tsv"]
 "autozyme.scanpy"                 = ["manifest.yml"]
 

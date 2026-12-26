@@ -88,6 +88,7 @@ class _Patch:
     tested_against: str | None = None  # e.g. "cell2location 0.1.4"
     tested_upstream_versions: dict[str, list[str]] | None = None
     strict_upstream_versions: bool = False
+    source_version: Callable[[str], str | None] | None = None
     # Runtime libraries the patch imports but does NOT monkey-patch a target in
     # (e.g. lifelines -> numba): not derivable from `targets`, so declared
     # explicitly and probed alongside the upstream so a missing one yields a
@@ -95,6 +96,8 @@ class _Patch:
     runtime_deps: list[str] | None = None
     originals: dict[tuple[str, str], Any] = field(default_factory=dict)
     injected: bool = False
+    prepare: Callable[[], bool] | None = None
+    bind: Callable = setattr
 
 
 # Patches that have been imported and registered. Populated by submodule
@@ -150,6 +153,9 @@ def register_patch(
     tested_upstream_versions: dict[str, list[str]] | None = None,
     strict_upstream_versions: bool = False,
     runtime_deps: list[str] | None = None,
+    prepare: Callable[[], bool] | None = None,
+    bind: Callable = setattr,
+    source_version: Callable[[str], str | None] | None = None,
 ) -> None:
     """Register a patch. Called by submodule __init__ at import time
     (which only happens when the user explicitly activates the patch).
@@ -167,6 +173,12 @@ def register_patch(
     Set `strict_upstream_versions=True` for patches that bind private
     upstream internals whose signatures are known to drift incompatibly.
     Strict patches refuse activation outside `tested_upstream_versions`.
+    An optional `source_version(pkg)` can identify a verified source tree
+    when distribution metadata is absent. Return None for unknown sources.
+
+    `prepare` can decline activation by returning False before any target
+    changes. `bind(holder, attr, value)` installs and restores each binding
+    for extension types that require a custom setter.
 
     `runtime_deps` lists top-level packages the patch imports but does NOT
     target (so they can't be inferred from ``targets``) and that the upstream
@@ -262,22 +274,34 @@ def register_patch(
         tested_against=tested_against,
         tested_upstream_versions=tested_upstream_versions,
         strict_upstream_versions=strict_upstream_versions,
+        source_version=source_version,
         runtime_deps=list(runtime_deps) if runtime_deps else None,
+        prepare=prepare,
+        bind=bind,
     )
     _PROBE_CACHE.pop(name, None)
 
 
 def _import_submodule(name: str) -> None:
-    """Lazy-import autozyme.<name> if not already imported."""
+    """Lazy-import autozyme.<name> (or autozyme._dev.<name> in dev mode) if not already imported."""
     if name in _REGISTRY:
         return
     try:
         importlib.import_module(f"autozyme.{name}")
     except ImportError as e:
-        raise ImportError(
-            f"could not load autozyme.{name}: {e}. "
-            f"Is the upstream package installed in this environment?"
-        ) from e
+        if os.environ.get("AUTOZYME_ENABLE_DEV_PATCHES") == "1":
+            try:
+                importlib.import_module(f"autozyme._dev.{name}")
+            except ImportError:
+                raise ImportError(
+                    f"could not load autozyme.{name} (or autozyme._dev.{name}): {e}. "
+                    f"Is the upstream package installed in this environment?"
+                ) from e
+        else:
+            raise ImportError(
+                f"could not load autozyme.{name}: {e}. "
+                f"Is the upstream package installed in this environment?"
+            ) from e
     if name not in _REGISTRY:
         raise RuntimeError(
             f"autozyme.{name} imported but did not register a patch — "
@@ -361,6 +385,13 @@ def _base_version(v: str) -> str:
         return v.split("+", 1)[0]
 
 
+def _patch_version(p: _Patch, pkg: str) -> str | None:
+    version = _installed_version(pkg)
+    if version is None and p.source_version is not None:
+        return p.source_version(pkg)
+    return version
+
+
 def _emit_activation_marker(p: _Patch) -> None:
     """One-shot stderr line proving the binding happened. Greppable in run.log.
 
@@ -372,7 +403,7 @@ def _emit_activation_marker(p: _Patch) -> None:
     if os.environ.get("AUTOZYME_QUIET"):
         return
     pkgs = {_top_level_pkg(u) for u, _, _ in p.targets}
-    versions = {pkg: _installed_version(pkg) for pkg in sorted(pkgs)}
+    versions = {pkg: _patch_version(p, pkg) for pkg in sorted(pkgs)}
     ver_str = ", ".join(
         f"{pkg} {v}" if v else f"{pkg} (version unknown)"
         for pkg, v in versions.items()
@@ -429,7 +460,7 @@ def _strict_version_error(p: _Patch) -> str | None:
 
     mismatches = []
     for pkg, known_versions in p.tested_upstream_versions.items():
-        actual = _installed_version(pkg)
+        actual = _patch_version(p, pkg)
         known_bases = {_base_version(v) for v in known_versions}
         if actual is None or _base_version(actual) not in known_bases:
             if len(known_versions) == 1:
@@ -479,10 +510,13 @@ def _activate_one(p: _Patch) -> bool:
         # Zero bindable targets: the upstream API drifted away entirely.
         # Caller gets the original "return False" contract.
         return False
+    # Native-only patches may opt out before any upstream binding changes.
+    if p.prepare is not None and not p.prepare():
+        return False
     for upstream, attr, holder, fast_fn in resolved:
         original = getattr(holder, attr)
         p.originals[(upstream, attr)] = original
-        setattr(holder, attr, _make_dispatcher(fast_fn, original))
+        p.bind(holder, attr, _make_dispatcher(fast_fn, original))
     p.injected = True
     if missing:
         # Surface the drift via stderr so users see WHICH targets are out
@@ -523,7 +557,7 @@ def _deactivate_one(p: _Patch) -> None:
             holder = _resolve_target(upstream)
         except ImportError:
             continue
-        setattr(holder, attr, original)
+        p.bind(holder, attr, original)
     p.originals.clear()
     p.injected = False
 
@@ -713,7 +747,7 @@ def inspect(name: str) -> dict[str, Any]:
         }
     p = _REGISTRY[n]
     upstream_pkgs = {_top_level_pkg(u) for u, _, _ in p.targets}
-    installed = {pkg: _installed_version(pkg) for pkg in upstream_pkgs}
+    installed = {pkg: _patch_version(p, pkg) for pkg in upstream_pkgs}
     target_views = []
     for upstream, attr, fast_fn in p.targets:
         try:

@@ -50,16 +50,22 @@ UPSTREAMS: dict[str, list[str]] = {
     "cell2location": ["cell2location", "pyro"],
     "cellphonedb": ["cellphonedb"],
     "dipy": ["dipy"],
+    "ete4": ["ete4"],
     "fipy": ["fipy"],
+    "harmonypy": ["harmonypy"],
     "lifelines": ["lifelines", "numba"],
     "mdanalysis_rmsd": ["MDAnalysis"],
     "obspy": ["obspy"],
+    "orthofinder": ["orthofinder"],
+    "palantir": ["palantir"],
+    "pertpy": ["pertpy"],
     "prody": ["prody"],
     "sarsen": ["sarsen", "xarray_sentinel"],
     "scanpy": ["scanpy"],
     "scvelo": ["scvelo"],
     "squidpy_cooccurrence": ["squidpy"],
     "statsmodels": ["statsmodels"],
+    "treetime": ["Bio", "treetime"],
     "xclim": ["xclim"],
 }
 # AUTOZYME-GENERATED-UPSTREAMS-END
@@ -68,4 +74,10 @@ UPSTREAMS: dict[str, list[str]] = {
 # `activate()` consults this and warns (does not raise) when a user lights up
 # both sides — they might still want the combo with knobs tuned manually.
 # Each entry: (frozenset of patch names, human reason).
-CONFLICTS: list[tuple[frozenset[str], str]] = []
+CONFLICTS: list[tuple[frozenset[str], str]] = [
+    (
+        frozenset({"scanpy", "xclim"}),
+        "scanpy pins NUMBA_THREADING_LAYER=workqueue and runs parallel Numba kernels, "
+        "which can interact badly with xclim's dask/numba workers in the same process.",
+    ),
+]

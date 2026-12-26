@@ -56,4 +56,9 @@ DARWIN_OMP_LD  = $(shell uname -s | grep -q Darwin && { \
 # variables above take over).
 PKG_CXXFLAGS = $(shell $(RSCRIPT) -e "RcppParallel::CxxFlags()") -DRCPP_PARALLEL_USE_TBB=1 $(SHLIB_OPENMP_CXXFLAGS) $(DARWIN_OMP_CXX) -O3
 PKG_LIBS = $(shell $(RSCRIPT) -e "RcppParallel::RcppParallelLibs()") -Wl,-rpath,$(RCPPPARALLEL_LIBDIR) $(ACCELERATE_LIBS) $(SHLIB_OPENMP_CXXFLAGS) $(DARWIN_OMP_LD)
+# geiger_core.c and caper_pgls_core.c use R's LAPACK/BLAS.
+PKG_LIBS += $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
 CXX_STD = CXX17
+biogeobears_core.o: PKG_CFLAGS += $(SHLIB_OPENMP_CFLAGS)
+rpanda_core.o: PKG_CFLAGS += $(SHLIB_OPENMP_CFLAGS)
+aucell_fast.o: PKG_CFLAGS += $(SHLIB_OPENMP_CFLAGS)
