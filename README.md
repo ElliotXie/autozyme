@@ -69,14 +69,40 @@ sc.tl.rank_genes_groups(adata, "leiden")
 
 Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 54 available patches (32 R + 22 Python).
 
-### New patches
+### New in v0.3.3
 
-| Patch | Speeds up | Speedup | Measured against | Activate |
-|---|---|---|---|---|
-| `milor` | miloR `calcNhoodDistance()` | **221–372×** on 1 thread, up to 902× on 8 | miloR 2.9.1 | `autozyme::activate("milor")` |
-| `soupx` | SoupX `autoEstCont()` + `adjustCounts()` | **11–19×** on 1 thread | SoupX 1.6.2 | `autozyme::activate("soupx")` |
+All 20 new patches below were verified on Linux (Intel Xeon Gold 6448Y, 1 CPU thread, plus 4T/8T where applicable) across **5 independent real datasets** (3 dev + 2 blind out-of-distribution cohorts) and audited in an isolated sandbox.
 
-Linux (Intel Xeon Gold 6448Y), five single-cell datasets each. miloR distances match upstream within 1.4e-14; SoupX gives the same rho and sparse structure, with corrected counts within 4.6e-13. The same SoupX speedups also ship as the drop-in [fastSoupX](standalone/r/fastSoupX/).
+**Phylogenetics (`activate("phylogenetics")`):**
+
+| Patch | Upstream | 1T Linux speedup (5 real datasets) | Activate |
+|---|---|---|---|
+| `picante_sespd` | picante 1.8.4 `ses.pd()` | **342–1,616×** (exact `.Random.seed`) | `autozyme::activate("picante_sespd")` |
+| `phytools_simmap` | phytools 2.5.2 `make.simmap()` | **27–358×** (0-ULP + exact `.Random.seed`) | `autozyme::activate("phytools_simmap")` |
+| `caper_pgls` | caper 1.0.4 `pgls()` | **6.0–353×** | `autozyme::activate("caper_pgls")` |
+| `geiger` | geiger 2.0.12 `fitContinuous()` | **5.0–116×** | `autozyme::activate("geiger")` |
+| `ape_ace` | ape 5.8.1 `ace()` | **33–89×** | `autozyme::activate("ape_ace")` |
+| `biogeobears` | BioGeoBEARS 1.1.4 `bears_optim_run()` | **18–47×** (0-ULP `lnL`) | `autozyme::activate("biogeobears")` |
+| `rpanda` | RPANDA 2.5 `fit_bd()` / `fit_env()` | **5.2–33×** (0-ULP MLE) | `autozyme::activate("rpanda")` |
+| `corhmm` | corHMM 2.10.5 `corHMM()` | **10.5–29×** (0-ULP + exact `.Random.seed`) | `autozyme::activate("corhmm")` |
+| `treetime` | treetime 0.12.1 `run()` | **13.3–20×** (pure Python/NumPy) | `autozyme.activate("treetime")` |
+| `ete4` | ete4 4.4.0 tree comparisons | **9.0–16×** (0-ULP) | `autozyme.activate("ete4")` |
+| `orthofinder` | OrthoFinder 3.2 `orthologs_from_gene_trees()` | **9.3–10.4×** (byte-identical) | `autozyme.activate("orthofinder")` |
+
+**Single-cell (`activate("scrna_core")` / `scrna_trajectory` / `scrna_spatial`):**
+
+| Patch | Upstream | 1T Linux speedup (5 real datasets) | Activate |
+|---|---|---|---|
+| `aucell` | AUCell 1.28+ `AUCell_run()` | **127–198×** (208k cells: 513s → 3.2s) | `autozyme::activate("aucell")` |
+| `destiny` | destiny 3.27.0 `DiffusionMap()` | **12.3–58×** (up to 189× on 8T) | `autozyme::activate("destiny")` |
+| `liana` | liana 2.1.2 `rank_aggregate()` | **7.2–22×** 1T (up to **42×** on 4T/8T, 0-ULP) | `autozyme.activate("liana")` |
+| `bayesprism` | BayesPrism 2.2.3 `run.prism()` | **4.3–20×** (26× tumor, exact `.Random.seed`) | `autozyme::activate("bayesprism")` |
+| `soupx` | SoupX 1.6.2 `autoEstCont()` + `adjustCounts()` | **11–19×** (also ships as [fastSoupX](standalone/r/fastSoupX/)) | `autozyme::activate("soupx")` |
+| `batchelor` | batchelor 1.26.0 `fastMNN()` | **4.0–9.8×** 1T (up to 28× on 8T) | `autozyme::activate("batchelor")` |
+| `zinbwave` | zinbwave 1.28+ `zinbFit()` | **3.1–9.3×** 1T (up to **24×** on 8T, 0-ULP) | `autozyme::activate("zinbwave")` |
+| `pertpy` | pertpy 1.4.0 `Distance("edistance")` | **3.3–7.3×** f64 (**8.4–13.7×** f32) | `autozyme.activate("pertpy")` |
+| `palantir` | palantir 1.4.6 `run_palantir()` | **2.7–4.1×** | `autozyme.activate("palantir")` |
+| `harmonypy` | harmonypy 2.1.0 `run_harmony()` | **2.7–3.3×** | `autozyme.activate("harmonypy")` |
 
 ## Optimizing a new function
 
