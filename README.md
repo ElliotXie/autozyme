@@ -1,6 +1,6 @@
 # AutoZyme
 
-**AutoZyme** is an autonomous multi-agent framework that speeds up scientific software on CPUs while preserving the original results. Install **AutoZyme-Library** for drop-in accelerators of Seurat, Scanpy, and 30+ packages, or run the framework to optimize a function it doesn't ship yet.
+**AutoZyme** is an autonomous multi-agent framework that speeds up scientific software on CPUs while preserving the original results. Install **AutoZyme-Library** for drop-in accelerators across **50+ scientific R and Python packages** (single-cell genomics, phylogenetics, spatial transcriptomics, molecular dynamics, and more), or run the framework to optimize a function it doesn't ship yet.
 
 <!-- TODO: point docs badge -> docs site once a stable docs URL is chosen (currently placeholder #) -->
 [![Preprint](https://img.shields.io/badge/preprint-bioRxiv-brightgreen)](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1)
@@ -19,9 +19,10 @@ Three steps in either language: **install**, **activate** a package, then call i
 # install
 remotes::install_github("ElliotXie/autozyme", subdir = "autozyme_r")
 
-# activate  (Seurat, InferCNV, cellchat, and more)
+# activate one package, or a curated bundle (e.g. "scrna_core", "phylogenetics")
 library(autozyme)
-autozyme::activate("seurat")
+autozyme::activate("seurat")          # or "aucell", "batchelor", "bayesprism", "zinbwave", ...
+autozyme::activate("phylogenetics")   # ape_ace, biogeobears, caper_pgls, corhmm, geiger, phytools_simmap, picante_sespd, rpanda
 
 # run your existing code, now faster
 markers <- FindAllMarkers(obj)
@@ -35,15 +36,16 @@ markers <- FindAllMarkers(obj)
 # install
 pip install autozyme
 
-# activate  (Scanpy, Squidpy, CellPhoneDB, and more)
+# activate one package, or a curated bundle (e.g. "scrna_core", "phylogenetics")
 import autozyme
-autozyme.activate("scanpy")
+autozyme.activate("scanpy")           # or "liana", "pertpy", "harmonypy", "palantir", ...
+autozyme.activate("phylogenetics")    # ete4, treetime, orthofinder
 
 # run your existing code, now faster
 sc.tl.rank_genes_groups(adata, "leiden")
 ```
 
-Activate as many packages as you need. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list every available patch.
+Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 54 available patches (32 R + 22 Python).
 
 ## Optimizing a new function
 

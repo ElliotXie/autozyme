@@ -12,11 +12,14 @@ scoped per-domain and CI exercises each bundle as one unit.
 Subset membership decisions (the *why* matters more than the list, since
 the list will grow):
 
-  - "scrna_core": the everyday scanpy + scvelo pair -- AnnData
-    backbone and the most common co-activation.
+  - "scrna_core": scanpy + scvelo + harmonypy + palantir + liana + pertpy --
+    the everyday AnnData single-cell workflow (integration, trajectory,
+    cell-cell communication, perturbation distances).
   - "scrna_spatial": scanpy + cell2location + squidpy_cooccurrence --
     spatial transcriptomics workflow; both cell2location and squidpy
     depend on scanpy.
+  - "phylogenetics": ete4 + treetime + orthofinder -- tree comparison,
+    phylodynamics, and orthogroup inference.
   - "molecular_dynamics": mdanalysis_rmsd + prody -- protein structural
     analysis; both operate on MDAnalysis Universe objects.
   - "climate" stays separate -- xclim sets NUMBA_NUM_THREADS=1 at import
@@ -29,8 +32,9 @@ subset and add an entry to CONFLICTS below.
 from __future__ import annotations
 
 SUBSETS: dict[str, list[str]] = {
-    "scrna_core":         ["scanpy", "scvelo"],
+    "scrna_core":         ["scanpy", "scvelo", "harmonypy", "palantir", "liana", "pertpy"],
     "scrna_spatial":      ["scanpy", "cell2location", "squidpy_cooccurrence"],
+    "phylogenetics":      ["ete4", "treetime", "orthofinder"],
     "molecular_dynamics": ["mdanalysis_rmsd", "prody"],
     "climate":            ["xclim"],
 }
