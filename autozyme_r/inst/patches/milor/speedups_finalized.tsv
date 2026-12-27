@@ -1,0 +1,31 @@
+patch	package_version	tier	threads	platform	dataset	variant	status	n_reps	sec_reps	sec_mean	sec_median	mem_reps	mem_mean	mem_median	speedup_x_reps	speedup_x_mean	speedup_x_median	pass_rate	metrics_json_median	fw_versions	ts_first	ts_last	thread_scaling
+milor	miloR 2.9.1	large	1	Linux	gastrulation_pijuansala	baseline	ok	2	228.132, 219.677	223.904	223.904									0.3.1	2026-12-15 09:29:44	2026-12-15 09:35:09	scale
+milor	miloR 2.9.1	large	1	Linux	gastrulation_pijuansala	patched	ok	2	0.678, 0.617	0.647	0.647				330.472, 363.091	346.782	346.782	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:30:44	2026-12-15 09:36:08	scale
+milor	miloR 2.9.1	medium	1	Linux	heart_adult_80k	baseline	ok	2	221.021, 215.877	218.449	218.449									0.3.1	2026-12-15 09:29:08	2026-12-15 09:33:45	scale
+milor	miloR 2.9.1	medium	1	Linux	heart_adult_80k	patched	ok	2	0.693, 0.667	0.68	0.68				315.310, 327.710	321.51	321.51	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:29:45	2026-12-15 09:34:21	scale
+milor	miloR 2.9.1	ood_large	1	Linux	pbmc200k_glaucoma	baseline	ok	2	481.894, 479.504	480.699	480.699									0.3.1	2026-12-15 09:57:52	2026-12-15 10:07:48	scale
+milor	miloR 2.9.1	ood_large	1	Linux	pbmc200k_glaucoma	patched	ok	2	1.325, 1.263	1.294	1.294				362.763, 380.581	371.672	371.672	1	{"cpu_per_wall_1t":0.999162,"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:59:04	2026-12-15 10:08:59	scale
+milor	miloR 2.9.1	ood_xlarge	1	Linux	splitseq_rosenberg	baseline	ok	2	807.776, 848.330	828.053	828.053									0.3.1	2026-12-15 10:03:12	2026-12-15 10:19:43	scale
+milor	miloR 2.9.1	ood_xlarge	1	Linux	splitseq_rosenberg	patched	ok	2	2.257, 2.203	2.23	2.23				366.812, 375.853	371.333	371.333	1	{"cpu_per_wall_1t":0.999648,"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 10:04:51	2026-12-15 10:21:23	scale
+milor	miloR 2.9.1	small	1	Linux	tms_ss2_brain	baseline	ok	2	68.957, 68.757	68.857	68.857									0.3.1	2026-12-15 08:01:30	2026-12-15 08:03:18	scale
+milor	miloR 2.9.1	small	1	Linux	tms_ss2_brain	patched	ok	2	0.309, 0.313	0.311	0.311				222.994, 219.654	221.324	221.324	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 08:01:52	2026-12-15 08:03:40	scale
+milor	miloR 2.9.1	large	4	Linux	gastrulation_pijuansala	baseline	ok	2	227.392, 218.636	223.014	223.014									0.3.1	2026-12-15 09:29:43	2026-12-15 09:35:07	scale
+milor	miloR 2.9.1	large	4	Linux	gastrulation_pijuansala	patched	ok	2	0.366, 0.385	0.376	0.376				609.191, 579.215	594.203	594.203	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:30:43	2026-12-15 09:36:05	scale
+milor	miloR 2.9.1	medium	4	Linux	heart_adult_80k	baseline	ok	2	227.036, 214.666	220.851	220.851									0.3.1	2026-12-15 09:29:14	2026-12-15 09:33:50	scale
+milor	miloR 2.9.1	medium	4	Linux	heart_adult_80k	patched	ok	2	0.379, 0.372	0.375	0.375				582.544, 594.106	588.325	588.325	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:29:51	2026-12-15 09:34:26	scale
+milor	miloR 2.9.1	ood_large	4	Linux	pbmc200k_glaucoma	baseline	ok	2	464.725, 462.875	463.8	463.8									0.3.1	2026-12-15 09:57:31	2026-12-15 10:07:08	scale
+milor	miloR 2.9.1	ood_large	4	Linux	pbmc200k_glaucoma	patched	ok	2	0.640, 0.643	0.641	0.641				725.204, 721.175	723.189	723.189	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:58:42	2026-12-15 10:08:18	scale
+milor	miloR 2.9.1	ood_xlarge	4	Linux	splitseq_rosenberg	baseline	ok	2	812.624, 814.378	813.501	813.501									0.3.1	2026-12-15 10:03:16	2026-12-15 10:19:14	scale
+milor	miloR 2.9.1	ood_xlarge	4	Linux	splitseq_rosenberg	patched	ok	2	1.325, 1.391	1.358	1.358				613.747, 584.741	599.244	599.244	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 10:04:56	2026-12-15 10:20:54	scale
+milor	miloR 2.9.1	small	4	Linux	tms_ss2_brain	baseline	ok	2	48.186, 48.088	48.137	48.137									0.3.1	2026-12-15 08:00:42	2026-12-15 08:01:59	scale
+milor	miloR 2.9.1	small	4	Linux	tms_ss2_brain	patched	ok	2	0.146, 0.147	0.147	0.147				330.017, 326.675	328.346	328.346	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 08:00:58	2026-12-15 08:02:15	scale
+milor	miloR 2.9.1	large	8	Linux	gastrulation_pijuansala	baseline	ok	2	225.888, 208.769	217.328	217.328									0.3.1	2026-12-15 09:30:04	2026-12-15 09:35:18	scale
+milor	miloR 2.9.1	large	8	Linux	gastrulation_pijuansala	patched	ok	2	0.316, 0.335	0.325	0.325				687.839, 649.078	668.459	668.459	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:31:03	2026-12-15 09:36:16	scale
+milor	miloR 2.9.1	medium	8	Linux	heart_adult_80k	baseline	ok	2	223.394, 206.488	214.941	214.941									0.3.1	2026-12-15 09:29:10	2026-12-15 09:33:37	scale
+milor	miloR 2.9.1	medium	8	Linux	heart_adult_80k	patched	ok	2	0.330, 0.311	0.321	0.321				650.436, 690.663	670.55	670.55	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:29:47	2026-12-15 09:34:13	scale
+milor	miloR 2.9.1	ood_large	8	Linux	pbmc200k_glaucoma	baseline	ok	2	485.437, 482.754	484.096	484.096									0.3.1	2026-12-15 09:57:54	2026-12-15 10:07:51	scale
+milor	miloR 2.9.1	ood_large	8	Linux	pbmc200k_glaucoma	patched	ok	2	0.543, 0.531	0.537	0.537				892.299, 911.057	901.678	901.678	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 09:59:05	2026-12-15 10:09:03	scale
+milor	miloR 2.9.1	ood_xlarge	8	Linux	splitseq_rosenberg	baseline	ok	2	820.918, 821.455	821.186	821.186									0.3.1	2026-12-15 10:03:25	2026-12-15 10:19:30	scale
+milor	miloR 2.9.1	ood_xlarge	8	Linux	splitseq_rosenberg	patched	ok	2	1.171, 1.265	1.218	1.218				701.482, 649.329	675.405	675.405	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 10:05:05	2026-12-15 10:21:07	scale
+milor	miloR 2.9.1	small	8	Linux	tms_ss2_brain	baseline	ok	2	71.057, 70.804	70.93	70.93									0.3.1	2026-12-15 08:01:35	2026-12-15 08:03:26	scale
+milor	miloR 2.9.1	small	8	Linux	tms_ss2_brain	patched	ok	2	0.201, 0.209	0.205	0.205				353.614, 338.919	346.267	346.267	1	{"max_abs_diff_distances":0,"pearson_distances":1}	0.3.1	2026-12-15 08:01:58	2026-12-15 08:03:48	scale

@@ -7,18 +7,29 @@
 # co-activate maftools (cancer mutations) with vegan (ecology), so bundles
 # are scoped per-domain and CI exercises each bundle as one unit.
 #
+#   - "scrna_core": seurat + batchelor + zinbwave + aucell + soupx --
+#     core scRNA-seq QC, integration, dimensionality reduction, and gene-set
+#     scoring workflow.
 #   - "scrna_signaling": seurat + cellchat + nichenetr + scriabin --
 #     three cell-cell communication tools that all run downstream of a
 #     Seurat object; canonical post-clustering workflow.
-#   - "scrna_trajectory": seurat + mast + slingshot + tradeseq --
-#     trajectory inference + lineage-DE pipeline.
-#   - "scrna_spatial": seurat + bayesspace + infercnv + rctd -- the
-#     spatial-transcriptomics-with-CNV-and-deconvolution combo, common
-#     in tumor / TME analyses.
+#   - "scrna_trajectory": seurat + mast + slingshot + tradeseq + destiny --
+#     diffusion-map / trajectory inference + lineage-DE pipeline.
+#   - "scrna_spatial": seurat + bayesspace + infercnv + rctd + bayesprism --
+#     spatial transcriptomics with CNV and deconvolution, common in tumor /
+#     TME analyses.
+#   - "phylogenetics": ape_ace + biogeobears + caper_pgls + corhmm + geiger +
+#     phytools_simmap + picante_sespd + rpanda -- phylogenetic comparative
+#     methods, ancestral state reconstruction, and community phylogenetics.
 .zyme_subsets <- list(
+  scrna_core       = c("seurat", "batchelor", "zinbwave", "aucell", "soupx"),
   scrna_signaling  = c("seurat", "cellchat", "nichenetr", "scriabin"),
-  scrna_trajectory = c("seurat", "mast", "slingshot", "tradeseq"),
-  scrna_spatial    = c("seurat", "bayesspace", "infercnv", "rctd")
+  scrna_trajectory = c("seurat", "mast", "slingshot", "tradeseq", "destiny"),
+  scrna_spatial    = c("seurat", "bayesspace", "infercnv", "rctd", "bayesprism"),
+  phylogenetics    = c(
+    "ape_ace", "biogeobears", "caper_pgls", "corhmm",
+    "geiger", "phytools_simmap", "picante_sespd", "rpanda"
+  )
 )
 
 # Pairs of patches known to interact badly when activated in the same process.
@@ -37,21 +48,36 @@
 # packaged via 4_package.md must add their entry here.
 # AUTOZYME-GENERATED-UPSTREAMS-BEGIN
 .zyme_upstreams <- list(
+  ape_ace         = "ape",
+  aucell          = "AUCell",
+  batchelor       = "batchelor",
+  bayesprism      = "BayesPrism",
   bayesspace      = "BayesSpace",
+  biogeobears     = "BioGeoBEARS",
+  caper_pgls      = "caper",
   cellchat        = "CellChat",
   clusterprofiler = "clusterProfiler",
+  corhmm          = "corHMM",
   decontx         = "celda",
+  destiny         = "destiny",
   fgsea           = "fgsea",
+  geiger          = "geiger",
   infercnv        = "infercnv",
   maftools        = "maftools",
   mast            = "MAST",
+  milor           = "miloR",
   nichenetr       = "nichenetr",
+  phytools_simmap = "phytools",
+  picante_sespd   = "picante",
   rctd            = "spacexr",
+  rpanda          = "RPANDA",
   scriabin        = "scriabin",
   seurat          = "Seurat",
   slingshot       = "slingshot",
+  soupx           = "SoupX",
   tradeseq        = "tradeSeq",
   vegan           = "vegan",
-  wgcna           = "WGCNA"
+  wgcna           = "WGCNA",
+  zinbwave        = "zinbwave"
 )
 # AUTOZYME-GENERATED-UPSTREAMS-END

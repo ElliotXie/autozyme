@@ -12,11 +12,14 @@ scoped per-domain and CI exercises each bundle as one unit.
 Subset membership decisions (the *why* matters more than the list, since
 the list will grow):
 
-  - "scrna_core": the everyday scanpy + scvelo pair -- AnnData
-    backbone and the most common co-activation.
+  - "scrna_core": scanpy + scvelo + harmonypy + palantir + liana + pertpy --
+    the everyday AnnData single-cell workflow (integration, trajectory,
+    cell-cell communication, perturbation distances).
   - "scrna_spatial": scanpy + cell2location + squidpy_cooccurrence --
     spatial transcriptomics workflow; both cell2location and squidpy
     depend on scanpy.
+  - "phylogenetics": ete4 + treetime + orthofinder -- tree comparison,
+    phylodynamics, and orthogroup inference.
   - "molecular_dynamics": mdanalysis_rmsd + prody -- protein structural
     analysis; both operate on MDAnalysis Universe objects.
   - "climate" stays separate -- xclim sets NUMBA_NUM_THREADS=1 at import
@@ -29,8 +32,9 @@ subset and add an entry to CONFLICTS below.
 from __future__ import annotations
 
 SUBSETS: dict[str, list[str]] = {
-    "scrna_core":         ["scanpy", "scvelo"],
+    "scrna_core":         ["scanpy", "scvelo", "harmonypy", "palantir", "liana", "pertpy"],
     "scrna_spatial":      ["scanpy", "cell2location", "squidpy_cooccurrence"],
+    "phylogenetics":      ["ete4", "treetime", "orthofinder"],
     "molecular_dynamics": ["mdanalysis_rmsd", "prody"],
     "climate":            ["xclim"],
 }
@@ -50,16 +54,23 @@ UPSTREAMS: dict[str, list[str]] = {
     "cell2location": ["cell2location", "pyro"],
     "cellphonedb": ["cellphonedb"],
     "dipy": ["dipy"],
+    "ete4": ["ete4"],
     "fipy": ["fipy"],
+    "harmonypy": ["harmonypy"],
+    "liana": ["liana"],
     "lifelines": ["lifelines", "numba"],
     "mdanalysis_rmsd": ["MDAnalysis"],
     "obspy": ["obspy"],
+    "orthofinder": ["orthofinder"],
+    "palantir": ["palantir"],
+    "pertpy": ["pertpy"],
     "prody": ["prody"],
     "sarsen": ["sarsen", "xarray_sentinel"],
     "scanpy": ["scanpy"],
     "scvelo": ["scvelo"],
     "squidpy_cooccurrence": ["squidpy"],
     "statsmodels": ["statsmodels"],
+    "treetime": ["Bio", "treetime"],
     "xclim": ["xclim"],
 }
 # AUTOZYME-GENERATED-UPSTREAMS-END
@@ -68,4 +79,10 @@ UPSTREAMS: dict[str, list[str]] = {
 # `activate()` consults this and warns (does not raise) when a user lights up
 # both sides — they might still want the combo with knobs tuned manually.
 # Each entry: (frozenset of patch names, human reason).
-CONFLICTS: list[tuple[frozenset[str], str]] = []
+CONFLICTS: list[tuple[frozenset[str], str]] = [
+    (
+        frozenset({"scanpy", "xclim"}),
+        "scanpy pins NUMBA_THREADING_LAYER=workqueue and runs parallel Numba kernels, "
+        "which can interact badly with xclim's dask/numba workers in the same process.",
+    ),
+]

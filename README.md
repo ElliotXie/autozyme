@@ -1,6 +1,6 @@
 # AutoZyme
 
-**AutoZyme** is an autonomous multi-agent framework that makes scientific software run faster on ordinary CPUs while keeping its results. It has sped up 45 functions across Seurat, Scanpy and 30+ other packages, by up to 2,411×. Install **AutoZyme-Library** for drop-in accelerators, or run the framework to optimize a function it doesn't ship yet.
+**AutoZyme** is an autonomous multi-agent framework that makes scientific software run faster on ordinary CPUs while keeping its results. **AutoZyme-Library** now ships **54 drop-in accelerators** (32 R + 22 Python) across single-cell genomics, phylogenetics, spatial transcriptomics, structural biology, and more, by up to **2,411×**. Install pre-built patches, or run the framework to optimize a function it doesn't ship yet.
 
 <!-- TODO: point docs badge -> docs site once a stable docs URL is chosen (currently placeholder #) -->
 [![Preprint](https://img.shields.io/badge/preprint-bioRxiv-brightgreen)](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1)
@@ -11,12 +11,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/speedups_dark.svg">
-  <img alt="AutoZyme speedups per function, log scale, from 5x to 580x" src="docs/img/speedups_light.svg">
+  <img alt="AutoZyme speedups across 20 new v0.3.3 phylogenetics and single-cell packages (1 CPU thread Linux) and core preprint library" src="docs/img/speedups_light.svg">
 </picture>
 
-Benchmarks from the [preprint](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1) (Figure 2): Windows 11, AMD Ryzen 9 7950X, 4 threads, median of 3 runs; Seurat and Scanpy on 208k PBMCs, other tools on their own benchmark data. Each row names the upstream version we measured; "now" is the current release. Every speedup keeps the output within the task's concordance check.
+**Left (new in v0.3.3):** Linux (Intel Xeon Gold 6448Y), **1 CPU thread**, median paired runs from each patch's `speedups_finalized.tsv` — every new patch is verified across **5 independent real datasets** (including 2 blind out-of-distribution cohorts) and independently audited in an isolated sandbox. **Right (core library, [preprint](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1) Figure 2):** Windows 11, AMD Ryzen 9 7950X, 4 threads, median of 3 runs; Seurat and Scanpy on 208k PBMCs, other tools on their representative benchmark data. Every speedup keeps outputs within the task's concordance check.
 
-† The current release added its own speedup for this function. Measured against it: Seurat 6.0 FindAllMarkers 1.3× (1 thread) to 4× (8 threads), RunPCA 5.6–5.9×, ScaleData 2–4×, FindVariableFeatures 5.3–6.7×; Scanpy 1.13 rank_genes_groups 6–17× over its new illico backend, pca 1.8–6.8× over `covariance_eigh`, highly_variable_genes (seurat_v3, batch) 4.3–7.9× and scale 3.3–3.8× on one thread.
+† The current release added its own speedup for this function. Measured against it: Seurat 6.0 `FindAllMarkers` 1.3× (1 thread) to 4× (8 threads), `RunPCA` 5.6–5.9×, `ScaleData` 2–4×, `FindVariableFeatures` 5.3–6.7×; Scanpy 1.13 `rank_genes_groups` 6–17× over its new illico backend, `pca` 1.8–6.8× over `covariance_eigh`, `highly_variable_genes` (`seurat_v3`, batch) 4.3–7.9× and `scale` 3.3–3.8× on one thread (merged upstream in `scverse/scanpy#4602`).
 
 ## Drop-in fast packages
 
@@ -33,7 +33,7 @@ Linux (Intel Xeon Gold 6448Y), one thread. Each package README has the full timi
 
 ## Using pre-built patches
 
-Three steps in either language: **install**, **activate** a package, then call its functions exactly as before.
+Three steps in either language: **install**, **activate** a package or domain bundle, then call its functions exactly as before.
 
 ### R
 
@@ -41,9 +41,10 @@ Three steps in either language: **install**, **activate** a package, then call i
 # install
 remotes::install_github("ElliotXie/autozyme", subdir = "autozyme_r")
 
-# activate  (Seurat, InferCNV, cellchat, and more)
+# activate one package, or a curated bundle (e.g. "scrna_core", "phylogenetics")
 library(autozyme)
-autozyme::activate("seurat")
+autozyme::activate("seurat")          # or "aucell", "batchelor", "bayesprism", "zinbwave", ...
+autozyme::activate("phylogenetics")   # ape_ace, biogeobears, caper_pgls, corhmm, geiger, phytools_simmap, picante_sespd, rpanda
 
 # run your existing code, now faster
 markers <- FindAllMarkers(obj)
@@ -57,15 +58,16 @@ markers <- FindAllMarkers(obj)
 # install
 pip install autozyme
 
-# activate  (Scanpy, Squidpy, CellPhoneDB, and more)
+# activate one package, or a curated bundle (e.g. "scrna_core", "phylogenetics")
 import autozyme
-autozyme.activate("scanpy")
+autozyme.activate("scanpy")           # or "liana", "pertpy", "harmonypy", "palantir", ...
+autozyme.activate("phylogenetics")    # ete4, treetime, orthofinder
 
 # run your existing code, now faster
 sc.tl.rank_genes_groups(adata, "leiden")
 ```
 
-Activate as many packages as you need. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list every available patch.
+Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 54 available patches (32 R + 22 Python).
 
 ## Optimizing a new function
 

@@ -12,6 +12,323 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// az_ace_probe_symbols
+SEXP az_ace_probe_symbols(SEXP s_blas_path, SEXP s_lapack_path);
+RcppExport SEXP _autozyme_az_ace_probe_symbols(SEXP s_blas_pathSEXP, SEXP s_lapack_pathSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_blas_path(s_blas_pathSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_lapack_path(s_lapack_pathSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_ace_probe_symbols(s_blas_path, s_lapack_path));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_ace_ctx_create
+SEXP az_ace_ctx_create(SEXP s_nb_tip, SEXP s_nb_node, SEXP s_nl, SEXP s_np, SEXP s_e1, SEXP s_e2, SEXP s_el_uidx, SEXP s_unique_el, SEXP s_tip_state, SEXP s_deg_total, SEXP s_rate_map);
+RcppExport SEXP _autozyme_az_ace_ctx_create(SEXP s_nb_tipSEXP, SEXP s_nb_nodeSEXP, SEXP s_nlSEXP, SEXP s_npSEXP, SEXP s_e1SEXP, SEXP s_e2SEXP, SEXP s_el_uidxSEXP, SEXP s_unique_elSEXP, SEXP s_tip_stateSEXP, SEXP s_deg_totalSEXP, SEXP s_rate_mapSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_nb_tip(s_nb_tipSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nb_node(s_nb_nodeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nl(s_nlSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_np(s_npSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_e1(s_e1SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_e2(s_e2SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_el_uidx(s_el_uidxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_unique_el(s_unique_elSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_tip_state(s_tip_stateSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_deg_total(s_deg_totalSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_rate_map(s_rate_mapSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_ace_ctx_create(s_nb_tip, s_nb_node, s_nl, s_np, s_e1, s_e2, s_el_uidx, s_unique_el, s_tip_state, s_deg_total, s_rate_map));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_ace_ctx_eval_sym
+SEXP az_ace_ctx_eval_sym(SEXP s_ctx, SEXP s_p, SEXP s_return_liks);
+RcppExport SEXP _autozyme_az_ace_ctx_eval_sym(SEXP s_ctxSEXP, SEXP s_pSEXP, SEXP s_return_liksSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ctx(s_ctxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p(s_pSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_return_liks(s_return_liksSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_ace_ctx_eval_sym(s_ctx, s_p, s_return_liks));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_ace_ctx_eval_gen
+SEXP az_ace_ctx_eval_gen(SEXP s_ctx, SEXP s_p, SEXP s_return_liks);
+RcppExport SEXP _autozyme_az_ace_ctx_eval_gen(SEXP s_ctxSEXP, SEXP s_pSEXP, SEXP s_return_liksSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ctx(s_ctxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p(s_pSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_return_liks(s_return_liksSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_ace_ctx_eval_gen(s_ctx, s_p, s_return_liks));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_ace_ctx_eval_pstack
+SEXP az_ace_ctx_eval_pstack(SEXP s_ctx, SEXP s_p_stack, SEXP s_return_liks);
+RcppExport SEXP _autozyme_az_ace_ctx_eval_pstack(SEXP s_ctxSEXP, SEXP s_p_stackSEXP, SEXP s_return_liksSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ctx(s_ctxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p_stack(s_p_stackSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_return_liks(s_return_liksSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_ace_ctx_eval_pstack(s_ctx, s_p_stack, s_return_liks));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_ace_reroot_joint
+SEXP az_ace_reroot_joint(SEXP s_lik_anc, SEXP s_nb_tip, SEXP s_nb_node, SEXP s_nl, SEXP s_e1, SEXP s_e2, SEXP s_int_uidx, SEXP s_p_stack);
+RcppExport SEXP _autozyme_az_ace_reroot_joint(SEXP s_lik_ancSEXP, SEXP s_nb_tipSEXP, SEXP s_nb_nodeSEXP, SEXP s_nlSEXP, SEXP s_e1SEXP, SEXP s_e2SEXP, SEXP s_int_uidxSEXP, SEXP s_p_stackSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_lik_anc(s_lik_ancSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nb_tip(s_nb_tipSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nb_node(s_nb_nodeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nl(s_nlSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_e1(s_e1SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_e2(s_e2SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_int_uidx(s_int_uidxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p_stack(s_p_stackSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_ace_reroot_joint(s_lik_anc, s_nb_tip, s_nb_node, s_nl, s_e1, s_e2, s_int_uidx, s_p_stack));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_aucell_sparse_run
+SEXP az_aucell_sparse_run(SEXP p_sexp, SEXP i_sexp, SEXP x_sexp, SEXP n_genes_sexp, SEXP gs_ptr_sexp, SEXP gs_idx_sexp, SEXP set_sizes_sexp, SEXP inv_max_auc_sexp, SEXP T_sexp, SEXP n_threads_sexp);
+RcppExport SEXP _autozyme_az_aucell_sparse_run(SEXP p_sexpSEXP, SEXP i_sexpSEXP, SEXP x_sexpSEXP, SEXP n_genes_sexpSEXP, SEXP gs_ptr_sexpSEXP, SEXP gs_idx_sexpSEXP, SEXP set_sizes_sexpSEXP, SEXP inv_max_auc_sexpSEXP, SEXP T_sexpSEXP, SEXP n_threads_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type p_sexp(p_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type i_sexp(i_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type x_sexp(x_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type n_genes_sexp(n_genes_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type gs_ptr_sexp(gs_ptr_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type gs_idx_sexp(gs_idx_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type set_sizes_sexp(set_sizes_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type inv_max_auc_sexp(inv_max_auc_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type T_sexp(T_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type n_threads_sexp(n_threads_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_aucell_sparse_run(p_sexp, i_sexp, x_sexp, n_genes_sexp, gs_ptr_sexp, gs_idx_sexp, set_sizes_sexp, inv_max_auc_sexp, T_sexp, n_threads_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_aucell_dense_run
+SEXP az_aucell_dense_run(SEXP mat_sexp, SEXP gs_ptr_sexp, SEXP gs_idx_sexp, SEXP set_sizes_sexp, SEXP inv_max_auc_sexp, SEXP T_sexp, SEXP n_threads_sexp);
+RcppExport SEXP _autozyme_az_aucell_dense_run(SEXP mat_sexpSEXP, SEXP gs_ptr_sexpSEXP, SEXP gs_idx_sexpSEXP, SEXP set_sizes_sexpSEXP, SEXP inv_max_auc_sexpSEXP, SEXP T_sexpSEXP, SEXP n_threads_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type mat_sexp(mat_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type gs_ptr_sexp(gs_ptr_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type gs_idx_sexp(gs_idx_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type set_sizes_sexp(set_sizes_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type inv_max_auc_sexp(inv_max_auc_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type T_sexp(T_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type n_threads_sexp(n_threads_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_aucell_dense_run(mat_sexp, gs_ptr_sexp, gs_idx_sexp, set_sizes_sexp, inv_max_auc_sexp, T_sexp, n_threads_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_aucell_calc_auc
+SEXP az_aucell_calc_auc(SEXP rankings_sexp, SEXP active_genes_sexp, SEXP gs_ptr_sexp, SEXP gs_idx_sexp, SEXP inv_max_auc_sexp, SEXP T_sexp, SEXP n_threads_sexp);
+RcppExport SEXP _autozyme_az_aucell_calc_auc(SEXP rankings_sexpSEXP, SEXP active_genes_sexpSEXP, SEXP gs_ptr_sexpSEXP, SEXP gs_idx_sexpSEXP, SEXP inv_max_auc_sexpSEXP, SEXP T_sexpSEXP, SEXP n_threads_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type rankings_sexp(rankings_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type active_genes_sexp(active_genes_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type gs_ptr_sexp(gs_ptr_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type gs_idx_sexp(gs_idx_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type inv_max_auc_sexp(inv_max_auc_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type T_sexp(T_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type n_threads_sexp(n_threads_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_aucell_calc_auc(rankings_sexp, active_genes_sexp, gs_ptr_sexp, gs_idx_sexp, inv_max_auc_sexp, T_sexp, n_threads_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_aucell_sample
+SEXP az_aucell_sample(SEXP ps, SEXP rows, SEXP xs, SEXP dims, SEXP ptrs, SEXP ids, SEXP norms, SEXP cutoff, SEXP workers, SEXP seeds);
+RcppExport SEXP _autozyme_az_aucell_sample(SEXP psSEXP, SEXP rowsSEXP, SEXP xsSEXP, SEXP dimsSEXP, SEXP ptrsSEXP, SEXP idsSEXP, SEXP normsSEXP, SEXP cutoffSEXP, SEXP workersSEXP, SEXP seedsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ps(psSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type rows(rowsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type xs(xsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type dims(dimsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type ptrs(ptrsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type ids(idsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type norms(normsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type cutoff(cutoffSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type workers(workersSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type seeds(seedsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_aucell_sample(ps, rows, xs, dims, ptrs, ids, norms, cutoff, workers, seeds));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_aucell_openmp_enabled
+SEXP az_aucell_openmp_enabled();
+RcppExport SEXP _autozyme_az_aucell_openmp_enabled() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    rcpp_result_gen = Rcpp::wrap(az_aucell_openmp_enabled());
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_batchelor_fast_irlba_multibatch_pca_csc
+Rcpp::List az_batchelor_fast_irlba_multibatch_pca_csc(Rcpp::IntegerVector p, Rcpp::IntegerVector i_idx, Rcpp::NumericVector x_val, int nrow, int ncol, Rcpp::IntegerVector batch_id, Rcpp::NumericVector batch_wt, bool cos_norm, int d, int work, double tol, double svtol, int maxit, int maxritz, bool reorth, Rcpp::NumericVector v0, bool get_variance, int n_threads);
+RcppExport SEXP _autozyme_az_batchelor_fast_irlba_multibatch_pca_csc(SEXP pSEXP, SEXP i_idxSEXP, SEXP x_valSEXP, SEXP nrowSEXP, SEXP ncolSEXP, SEXP batch_idSEXP, SEXP batch_wtSEXP, SEXP cos_normSEXP, SEXP dSEXP, SEXP workSEXP, SEXP tolSEXP, SEXP svtolSEXP, SEXP maxitSEXP, SEXP maxritzSEXP, SEXP reorthSEXP, SEXP v0SEXP, SEXP get_varianceSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type p(pSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i_idx(i_idxSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x_val(x_valSEXP);
+    Rcpp::traits::input_parameter< int >::type nrow(nrowSEXP);
+    Rcpp::traits::input_parameter< int >::type ncol(ncolSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type batch_id(batch_idSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type batch_wt(batch_wtSEXP);
+    Rcpp::traits::input_parameter< bool >::type cos_norm(cos_normSEXP);
+    Rcpp::traits::input_parameter< int >::type d(dSEXP);
+    Rcpp::traits::input_parameter< int >::type work(workSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< double >::type svtol(svtolSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< int >::type maxritz(maxritzSEXP);
+    Rcpp::traits::input_parameter< bool >::type reorth(reorthSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type v0(v0SEXP);
+    Rcpp::traits::input_parameter< bool >::type get_variance(get_varianceSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_batchelor_fast_irlba_multibatch_pca_csc(p, i_idx, x_val, nrow, ncol, batch_id, batch_wt, cos_norm, d, work, tol, svtol, maxit, maxritz, reorth, v0, get_variance, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_batchelor_fast_multibatch_pca_csc
+Rcpp::List az_batchelor_fast_multibatch_pca_csc(Rcpp::IntegerVector p, Rcpp::IntegerVector i_idx, Rcpp::NumericVector x_val, int nrow, int ncol, Rcpp::IntegerVector batch_id, Rcpp::NumericVector batch_wt, bool cos_norm, int d, bool get_variance, int n_threads);
+RcppExport SEXP _autozyme_az_batchelor_fast_multibatch_pca_csc(SEXP pSEXP, SEXP i_idxSEXP, SEXP x_valSEXP, SEXP nrowSEXP, SEXP ncolSEXP, SEXP batch_idSEXP, SEXP batch_wtSEXP, SEXP cos_normSEXP, SEXP dSEXP, SEXP get_varianceSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type p(pSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type i_idx(i_idxSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x_val(x_valSEXP);
+    Rcpp::traits::input_parameter< int >::type nrow(nrowSEXP);
+    Rcpp::traits::input_parameter< int >::type ncol(ncolSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type batch_id(batch_idSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type batch_wt(batch_wtSEXP);
+    Rcpp::traits::input_parameter< bool >::type cos_norm(cos_normSEXP);
+    Rcpp::traits::input_parameter< int >::type d(dSEXP);
+    Rcpp::traits::input_parameter< bool >::type get_variance(get_varianceSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_batchelor_fast_multibatch_pca_csc(p, i_idx, x_val, nrow, ncol, batch_id, batch_wt, cos_norm, d, get_variance, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_batchelor_fast_multibatch_pca_dense
+Rcpp::List az_batchelor_fast_multibatch_pca_dense(Rcpp::NumericMatrix X, Rcpp::IntegerVector batch_id, Rcpp::NumericVector batch_wt, bool cos_norm, int d, bool get_variance, int n_threads);
+RcppExport SEXP _autozyme_az_batchelor_fast_multibatch_pca_dense(SEXP XSEXP, SEXP batch_idSEXP, SEXP batch_wtSEXP, SEXP cos_normSEXP, SEXP dSEXP, SEXP get_varianceSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type X(XSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type batch_id(batch_idSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type batch_wt(batch_wtSEXP);
+    Rcpp::traits::input_parameter< bool >::type cos_norm(cos_normSEXP);
+    Rcpp::traits::input_parameter< int >::type d(dSEXP);
+    Rcpp::traits::input_parameter< bool >::type get_variance(get_varianceSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_batchelor_fast_multibatch_pca_dense(X, batch_id, batch_wt, cos_norm, d, get_variance, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_batchelor_fast_mnn_progressive_cpp
+Rcpp::List az_batchelor_fast_mnn_progressive_cpp(Rcpp::List batches_ordered, Rcpp::List restrict_ordered, int k, double prop_k, double ndist, double min_batch_skip, int n_threads);
+RcppExport SEXP _autozyme_az_batchelor_fast_mnn_progressive_cpp(SEXP batches_orderedSEXP, SEXP restrict_orderedSEXP, SEXP kSEXP, SEXP prop_kSEXP, SEXP ndistSEXP, SEXP min_batch_skipSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type batches_ordered(batches_orderedSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type restrict_ordered(restrict_orderedSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type prop_k(prop_kSEXP);
+    Rcpp::traits::input_parameter< double >::type ndist(ndistSEXP);
+    Rcpp::traits::input_parameter< double >::type min_batch_skip(min_batch_skipSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_batchelor_fast_mnn_progressive_cpp(batches_ordered, restrict_ordered, k, prop_k, ndist, min_batch_skip, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_batchelor_fast_find_mutual_nn_cpp
+Rcpp::List az_batchelor_fast_find_mutual_nn_cpp(Rcpp::NumericMatrix data1, Rcpp::NumericMatrix data2, int k1, int k2, int n_threads);
+RcppExport SEXP _autozyme_az_batchelor_fast_find_mutual_nn_cpp(SEXP data1SEXP, SEXP data2SEXP, SEXP k1SEXP, SEXP k2SEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type data1(data1SEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type data2(data2SEXP);
+    Rcpp::traits::input_parameter< int >::type k1(k1SEXP);
+    Rcpp::traits::input_parameter< int >::type k2(k2SEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_batchelor_fast_find_mutual_nn_cpp(data1, data2, k1, k2, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_batchelor_fast_tricube_correction_cpp
+Rcpp::NumericMatrix az_batchelor_fast_tricube_correction_cpp(Rcpp::NumericMatrix curdata, Rcpp::NumericMatrix correction, Rcpp::IntegerVector in_mnn, int k, double ndist, int n_threads);
+RcppExport SEXP _autozyme_az_batchelor_fast_tricube_correction_cpp(SEXP curdataSEXP, SEXP correctionSEXP, SEXP in_mnnSEXP, SEXP kSEXP, SEXP ndistSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type curdata(curdataSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type correction(correctionSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type in_mnn(in_mnnSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type ndist(ndistSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_batchelor_fast_tricube_correction_cpp(curdata, correction, in_mnn, k, ndist, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_bayesprism_step
+Rcpp::List az_bayesprism_step(Rcpp::NumericMatrix phi, Rcpp::IntegerVector counts, Rcpp::NumericVector theta, bool keep);
+RcppExport SEXP _autozyme_az_bayesprism_step(SEXP phiSEXP, SEXP countsSEXP, SEXP thetaSEXP, SEXP keepSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type theta(thetaSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep(keepSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_bayesprism_step(phi, counts, theta, keep));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_bayesprism_chain
+Rcpp::List az_bayesprism_chain(Rcpp::NumericMatrix phi, Rcpp::IntegerVector counts, double alpha, Rcpp::IntegerVector idx, bool joint);
+RcppExport SEXP _autozyme_az_bayesprism_chain(SEXP phiSEXP, SEXP countsSEXP, SEXP alphaSEXP, SEXP idxSEXP, SEXP jointSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type idx(idxSEXP);
+    Rcpp::traits::input_parameter< bool >::type joint(jointSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_bayesprism_chain(phi, counts, alpha, idx, joint));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_bayesprism_optimize_psi
+Rcpp::List az_bayesprism_optimize_psi(Rcpp::NumericMatrix phi, Rcpp::NumericMatrix Z_gt, double prior_num, int maxit, double tol, int maxNA, int n_cores);
+RcppExport SEXP _autozyme_az_bayesprism_optimize_psi(SEXP phiSEXP, SEXP Z_gtSEXP, SEXP prior_numSEXP, SEXP maxitSEXP, SEXP tolSEXP, SEXP maxNASEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type Z_gt(Z_gtSEXP);
+    Rcpp::traits::input_parameter< double >::type prior_num(prior_numSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type maxNA(maxNASEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_bayesprism_optimize_psi(phi, Z_gt, prior_num, maxit, tol, maxNA, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
 // fast_iterate_t_impl
 List fast_iterate_t_impl(const arma::mat& Y, const List& df_j, int nrep, int thin, int n, int d, double gamma, int q, const arma::uvec& init, const NumericVector& mu0, const arma::mat& lambda0, double alpha, double beta);
 RcppExport SEXP _autozyme_fast_iterate_t_impl(SEXP YSEXP, SEXP df_jSEXP, SEXP nrepSEXP, SEXP thinSEXP, SEXP nSEXP, SEXP dSEXP, SEXP gammaSEXP, SEXP qSEXP, SEXP initSEXP, SEXP mu0SEXP, SEXP lambda0SEXP, SEXP alphaSEXP, SEXP betaSEXP) {
@@ -32,6 +349,199 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
     Rcpp::traits::input_parameter< double >::type beta(betaSEXP);
     rcpp_result_gen = Rcpp::wrap(fast_iterate_t_impl(Y, df_j, nrep, thin, n, d, gamma, q, init, mu0, lambda0, alpha, beta));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_biogeobears_calc_loglike_sp
+SEXP az_biogeobears_calc_loglike_sp(SEXP R_Qmat, SEXP R_tip_condlikes, SEXP R_edge, SEXP R_edge_length, SEXP R_min_branchlength, SEXP R_include_null, SEXP R_has_clado, SEXP R_coo_anc, SEXP R_coo_left, SEXP R_coo_right, SEXP R_coo_wt, SEXP R_rsp_rowsums, SEXP R_probs_root, SEXP R_root_edge_length, SEXP R_fixnode, SEXP R_fixlikes, SEXP R_states_allowed, SEXP R_calc_ancprobs, SEXP R_return_mode, SEXP R_n_threads, SEXP R_use_float_clado, SEXP R_stratified);
+RcppExport SEXP _autozyme_az_biogeobears_calc_loglike_sp(SEXP R_QmatSEXP, SEXP R_tip_condlikesSEXP, SEXP R_edgeSEXP, SEXP R_edge_lengthSEXP, SEXP R_min_branchlengthSEXP, SEXP R_include_nullSEXP, SEXP R_has_cladoSEXP, SEXP R_coo_ancSEXP, SEXP R_coo_leftSEXP, SEXP R_coo_rightSEXP, SEXP R_coo_wtSEXP, SEXP R_rsp_rowsumsSEXP, SEXP R_probs_rootSEXP, SEXP R_root_edge_lengthSEXP, SEXP R_fixnodeSEXP, SEXP R_fixlikesSEXP, SEXP R_states_allowedSEXP, SEXP R_calc_ancprobsSEXP, SEXP R_return_modeSEXP, SEXP R_n_threadsSEXP, SEXP R_use_float_cladoSEXP, SEXP R_stratifiedSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type R_Qmat(R_QmatSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_tip_condlikes(R_tip_condlikesSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_edge(R_edgeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_edge_length(R_edge_lengthSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_min_branchlength(R_min_branchlengthSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_include_null(R_include_nullSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_has_clado(R_has_cladoSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_coo_anc(R_coo_ancSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_coo_left(R_coo_leftSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_coo_right(R_coo_rightSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_coo_wt(R_coo_wtSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_rsp_rowsums(R_rsp_rowsumsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_probs_root(R_probs_rootSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_root_edge_length(R_root_edge_lengthSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_fixnode(R_fixnodeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_fixlikes(R_fixlikesSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_states_allowed(R_states_allowedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_calc_ancprobs(R_calc_ancprobsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_return_mode(R_return_modeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_n_threads(R_n_threadsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_use_float_clado(R_use_float_cladoSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_stratified(R_stratifiedSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_biogeobears_calc_loglike_sp(R_Qmat, R_tip_condlikes, R_edge, R_edge_length, R_min_branchlength, R_include_null, R_has_clado, R_coo_anc, R_coo_left, R_coo_right, R_coo_wt, R_rsp_rowsums, R_probs_root, R_root_edge_length, R_fixnode, R_fixlikes, R_states_allowed, R_calc_ancprobs, R_return_mode, R_n_threads, R_use_float_clado, R_stratified));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_biogeobears_fill_qmat
+SEXP az_biogeobears_fill_qmat(SEXP R_S, SEXP R_src, SEXP R_dst, SEXP R_kind, SEXP R_afrom, SEXP R_ato, SEXP R_dmat, SEXP R_elist, SEXP R_amat, SEXP R_normalize);
+RcppExport SEXP _autozyme_az_biogeobears_fill_qmat(SEXP R_SSEXP, SEXP R_srcSEXP, SEXP R_dstSEXP, SEXP R_kindSEXP, SEXP R_afromSEXP, SEXP R_atoSEXP, SEXP R_dmatSEXP, SEXP R_elistSEXP, SEXP R_amatSEXP, SEXP R_normalizeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type R_S(R_SSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_src(R_srcSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_dst(R_dstSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_kind(R_kindSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_afrom(R_afromSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_ato(R_atoSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_dmat(R_dmatSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_elist(R_elistSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_amat(R_amatSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_normalize(R_normalizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_biogeobears_fill_qmat(R_S, R_src, R_dst, R_kind, R_afrom, R_ato, R_dmat, R_elist, R_amat, R_normalize));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_biogeobears_assemble_coo
+SEXP az_biogeobears_assemble_coo(SEXP R_n_clado, SEXP R_y_anc, SEXP R_y_l, SEXP R_y_r, SEXP R_y_w, SEXP R_y_scale, SEXP R_s_anc, SEXP R_s_l, SEXP R_s_r, SEXP R_s_w, SEXP R_s_scale, SEXP R_v_anc, SEXP R_v_l, SEXP R_v_r, SEXP R_v_w, SEXP R_v_scale, SEXP R_j_anc, SEXP R_j_l, SEXP R_j_r, SEXP R_j_w, SEXP R_j_scale);
+RcppExport SEXP _autozyme_az_biogeobears_assemble_coo(SEXP R_n_cladoSEXP, SEXP R_y_ancSEXP, SEXP R_y_lSEXP, SEXP R_y_rSEXP, SEXP R_y_wSEXP, SEXP R_y_scaleSEXP, SEXP R_s_ancSEXP, SEXP R_s_lSEXP, SEXP R_s_rSEXP, SEXP R_s_wSEXP, SEXP R_s_scaleSEXP, SEXP R_v_ancSEXP, SEXP R_v_lSEXP, SEXP R_v_rSEXP, SEXP R_v_wSEXP, SEXP R_v_scaleSEXP, SEXP R_j_ancSEXP, SEXP R_j_lSEXP, SEXP R_j_rSEXP, SEXP R_j_wSEXP, SEXP R_j_scaleSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type R_n_clado(R_n_cladoSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_y_anc(R_y_ancSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_y_l(R_y_lSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_y_r(R_y_rSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_y_w(R_y_wSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_y_scale(R_y_scaleSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_s_anc(R_s_ancSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_s_l(R_s_lSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_s_r(R_s_rSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_s_w(R_s_wSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_s_scale(R_s_scaleSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_v_anc(R_v_ancSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_v_l(R_v_lSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_v_r(R_v_rSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_v_w(R_v_wSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_v_scale(R_v_scaleSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_j_anc(R_j_ancSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_j_l(R_j_lSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_j_r(R_j_rSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_j_w(R_j_wSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type R_j_scale(R_j_scaleSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_biogeobears_assemble_coo(R_n_clado, R_y_anc, R_y_l, R_y_r, R_y_w, R_y_scale, R_s_anc, R_s_l, R_s_r, R_s_w, R_s_scale, R_v_anc, R_v_l, R_v_r, R_v_w, R_v_scale, R_j_anc, R_j_l, R_j_r, R_j_w, R_j_scale));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_probe_symbols
+SEXP az_caper_probe_symbols(SEXP s_blas_path, SEXP s_lapack_path);
+RcppExport SEXP _autozyme_az_caper_probe_symbols(SEXP s_blas_pathSEXP, SEXP s_lapack_pathSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_blas_path(s_blas_pathSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_lapack_path(s_lapack_pathSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_probe_symbols(s_blas_path, s_lapack_path));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_clear_cache
+SEXP az_caper_clear_cache();
+RcppExport SEXP _autozyme_az_caper_clear_cache() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    rcpp_result_gen = Rcpp::wrap(az_caper_clear_cache());
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_tree_ws_create
+SEXP az_caper_tree_ws_create(SEXP s_ntip, SEXP s_nall, SEXP s_root, SEXP s_root_edge, SEXP s_ep, SEXP s_ec, SEXP s_el);
+RcppExport SEXP _autozyme_az_caper_tree_ws_create(SEXP s_ntipSEXP, SEXP s_nallSEXP, SEXP s_rootSEXP, SEXP s_root_edgeSEXP, SEXP s_epSEXP, SEXP s_ecSEXP, SEXP s_elSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ntip(s_ntipSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nall(s_nallSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root(s_rootSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_edge(s_root_edgeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_ep(s_epSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_ec(s_ecSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_el(s_elSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_tree_ws_create(s_ntip, s_nall, s_root, s_root_edge, s_ep, s_ec, s_el));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_tree_blen_transform
+SEXP az_caper_tree_blen_transform(SEXP ext, SEXP s_kappa, SEXP s_lambda, SEXP s_delta);
+RcppExport SEXP _autozyme_az_caper_tree_blen_transform(SEXP extSEXP, SEXP s_kappaSEXP, SEXP s_lambdaSEXP, SEXP s_deltaSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_kappa(s_kappaSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_lambda(s_lambdaSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_delta(s_deltaSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_tree_blen_transform(ext, s_kappa, s_lambda, s_delta));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_tree_quadform
+SEXP az_caper_tree_quadform(SEXP ext, SEXP s_M, SEXP s_kappa, SEXP s_lambda, SEXP s_delta);
+RcppExport SEXP _autozyme_az_caper_tree_quadform(SEXP extSEXP, SEXP s_MSEXP, SEXP s_kappaSEXP, SEXP s_lambdaSEXP, SEXP s_deltaSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_M(s_MSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_kappa(s_kappaSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_lambda(s_lambdaSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_delta(s_deltaSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_tree_quadform(ext, s_M, s_kappa, s_lambda, s_delta));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_dense_quadform_call
+SEXP az_caper_dense_quadform_call(SEXP s_V, SEXP s_M);
+RcppExport SEXP _autozyme_az_caper_dense_quadform_call(SEXP s_VSEXP, SEXP s_MSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_V(s_VSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_M(s_MSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_dense_quadform_call(s_V, s_M));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_phyres_dsyevd
+SEXP az_caper_phyres_dsyevd(SEXP s_Vt, SEXP s_res);
+RcppExport SEXP _autozyme_az_caper_phyres_dsyevd(SEXP s_VtSEXP, SEXP s_resSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_Vt(s_VtSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_res(s_resSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_phyres_dsyevd(s_Vt, s_res));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_vcv_array
+SEXP az_caper_vcv_array(SEXP s_ntip, SEXP s_nall, SEXP s_root, SEXP s_root_edge, SEXP s_ep, SEXP s_ec, SEXP s_el, SEXP s_dim);
+RcppExport SEXP _autozyme_az_caper_vcv_array(SEXP s_ntipSEXP, SEXP s_nallSEXP, SEXP s_rootSEXP, SEXP s_root_edgeSEXP, SEXP s_epSEXP, SEXP s_ecSEXP, SEXP s_elSEXP, SEXP s_dimSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ntip(s_ntipSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nall(s_nallSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root(s_rootSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_edge(s_root_edgeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_ep(s_epSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_ec(s_ecSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_el(s_elSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_dim(s_dimSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_vcv_array(s_ntip, s_nall, s_root, s_root_edge, s_ep, s_ec, s_el, s_dim));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_caper_verify_vcv_matches_tree
+SEXP az_caper_verify_vcv_matches_tree(SEXP ext, SEXP s_V);
+RcppExport SEXP _autozyme_az_caper_verify_vcv_matches_tree(SEXP extSEXP, SEXP s_VSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_V(s_VSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_caper_verify_vcv_matches_tree(ext, s_V));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -107,6 +617,82 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type Kh(KhSEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     rcpp_result_gen = Rcpp::wrap(cpp_unified_inner(boot_tensor, ngenes, ngroups, nboot, Lflat, Loff, Rflat, Roff, coAflat, coAoff, coIflat, coIoff, agflat, agoff, antflat, antoff, Pnull_arr, nLR_active, Kh, n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_corhmm_eval_dev
+SEXP az_corhmm_eval_dev(SEXP s_ext, SEXP s_log_p, SEXP s_root_mode, SEXP s_root_p_num, SEXP s_order_test, SEXP s_lewis_asc_bias, SEXP s_n_threads);
+RcppExport SEXP _autozyme_az_corhmm_eval_dev(SEXP s_extSEXP, SEXP s_log_pSEXP, SEXP s_root_modeSEXP, SEXP s_root_p_numSEXP, SEXP s_order_testSEXP, SEXP s_lewis_asc_biasSEXP, SEXP s_n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ext(s_extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_log_p(s_log_pSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_mode(s_root_modeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_p_num(s_root_p_numSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_order_test(s_order_testSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_lewis_asc_bias(s_lewis_asc_biasSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_n_threads(s_n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_corhmm_eval_dev(s_ext, s_log_p, s_root_mode, s_root_p_num, s_order_test, s_lewis_asc_bias, s_n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_corhmm_anc_scaled
+SEXP az_corhmm_anc_scaled(SEXP s_ext, SEXP s_p_pos, SEXP s_root_mode, SEXP s_root_p_num, SEXP s_n_threads);
+RcppExport SEXP _autozyme_az_corhmm_anc_scaled(SEXP s_extSEXP, SEXP s_p_posSEXP, SEXP s_root_modeSEXP, SEXP s_root_p_numSEXP, SEXP s_n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ext(s_extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p_pos(s_p_posSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_mode(s_root_modeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_p_num(s_root_p_numSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_n_threads(s_n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_corhmm_anc_scaled(s_ext, s_p_pos, s_root_mode, s_root_p_num, s_n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_corhmm_ctx_create
+SEXP az_corhmm_ctx_create(SEXP s_nb_tip, SEXP s_nb_node, SEXP s_K, SEXP s_rate_cat, SEXP s_np, SEXP s_anc, SEXP s_des_off, SEXP s_des_node, SEXP s_des_uidx, SEXP s_des_blen, SEXP s_u_el, SEXP s_edge_parent, SEXP s_edge_child, SEXP s_rate_idx, SEXP s_liks_tip, SEXP s_u_tip_pat, SEXP s_tip_pat_id, SEXP s_node_fixed, SEXP s_set_fog, SEXP s_fog_vec, SEXP s_n_fog_uniq);
+RcppExport SEXP _autozyme_az_corhmm_ctx_create(SEXP s_nb_tipSEXP, SEXP s_nb_nodeSEXP, SEXP s_KSEXP, SEXP s_rate_catSEXP, SEXP s_npSEXP, SEXP s_ancSEXP, SEXP s_des_offSEXP, SEXP s_des_nodeSEXP, SEXP s_des_uidxSEXP, SEXP s_des_blenSEXP, SEXP s_u_elSEXP, SEXP s_edge_parentSEXP, SEXP s_edge_childSEXP, SEXP s_rate_idxSEXP, SEXP s_liks_tipSEXP, SEXP s_u_tip_patSEXP, SEXP s_tip_pat_idSEXP, SEXP s_node_fixedSEXP, SEXP s_set_fogSEXP, SEXP s_fog_vecSEXP, SEXP s_n_fog_uniqSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_nb_tip(s_nb_tipSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_nb_node(s_nb_nodeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_K(s_KSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_rate_cat(s_rate_catSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_np(s_npSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_anc(s_ancSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_des_off(s_des_offSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_des_node(s_des_nodeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_des_uidx(s_des_uidxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_des_blen(s_des_blenSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_u_el(s_u_elSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_edge_parent(s_edge_parentSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_edge_child(s_edge_childSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_rate_idx(s_rate_idxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_liks_tip(s_liks_tipSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_u_tip_pat(s_u_tip_patSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_tip_pat_id(s_tip_pat_idSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_node_fixed(s_node_fixedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_set_fog(s_set_fogSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_fog_vec(s_fog_vecSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_n_fog_uniq(s_n_fog_uniqSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_corhmm_ctx_create(s_nb_tip, s_nb_node, s_K, s_rate_cat, s_np, s_anc, s_des_off, s_des_node, s_des_uidx, s_des_blen, s_u_el, s_edge_parent, s_edge_child, s_rate_idx, s_liks_tip, s_u_tip_pat, s_tip_pat_id, s_node_fixed, s_set_fog, s_fog_vec, s_n_fog_uniq));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_corhmm_anc_marginal
+SEXP az_corhmm_anc_marginal(SEXP s_ext, SEXP s_p_pos, SEXP s_root_mode, SEXP s_root_p_num, SEXP s_get_tip_states, SEXP s_drop_mask, SEXP s_n_threads);
+RcppExport SEXP _autozyme_az_corhmm_anc_marginal(SEXP s_extSEXP, SEXP s_p_posSEXP, SEXP s_root_modeSEXP, SEXP s_root_p_numSEXP, SEXP s_get_tip_statesSEXP, SEXP s_drop_maskSEXP, SEXP s_n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ext(s_extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p_pos(s_p_posSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_mode(s_root_modeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_p_num(s_root_p_numSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_get_tip_states(s_get_tip_statesSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_drop_mask(s_drop_maskSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_n_threads(s_n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_corhmm_anc_marginal(s_ext, s_p_pos, s_root_mode, s_root_p_num, s_get_tip_states, s_drop_mask, s_n_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -216,6 +802,60 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< SEXP >::type useQRSEXP(useQRSEXPSEXP);
     Rcpp::traits::input_parameter< SEXP >::type minmuSEXP(minmuSEXPSEXP);
     rcpp_result_gen = Rcpp::wrap(fitBeta_zyme(ySEXP, xSEXP, nfSEXP, alpha_hatSEXP, contrastSEXP, beta_matSEXP, lambdaSEXP, weightsSEXP, useWeightsSEXP, tolSEXP, maxitSEXP, useQRSEXP, minmuSEXP));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_destiny_duplicated_rows
+LogicalVector az_destiny_duplicated_rows(NumericMatrix X, int n_threads);
+RcppExport SEXP _autozyme_az_destiny_duplicated_rows(SEXP XSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type X(XSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_destiny_duplicated_rows(X, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_destiny_diffusion_core
+List az_destiny_diffusion_core(NumericMatrix X_in, int k, std::string distance, IntegerVector n_local_1based, Nullable<NumericVector> sigma_in, bool density_norm, int n_threads);
+RcppExport SEXP _autozyme_az_destiny_diffusion_core(SEXP X_inSEXP, SEXP kSEXP, SEXP distanceSEXP, SEXP n_local_1basedSEXP, SEXP sigma_inSEXP, SEXP density_normSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type X_in(X_inSEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< std::string >::type distance(distanceSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type n_local_1based(n_local_1basedSEXP);
+    Rcpp::traits::input_parameter< Nullable<NumericVector> >::type sigma_in(sigma_inSEXP);
+    Rcpp::traits::input_parameter< bool >::type density_norm(density_normSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_destiny_diffusion_core(X_in, k, distance, n_local_1based, sigma_in, density_norm, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_destiny_compute_col_splits
+IntegerVector az_destiny_compute_col_splits(IntegerVector p, int n_threads);
+RcppExport SEXP _autozyme_az_destiny_compute_col_splits(SEXP pSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerVector >::type p(pSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_destiny_compute_col_splits(p, n_threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_destiny_sym_spmv
+NumericVector az_destiny_sym_spmv(IntegerVector p, IntegerVector row_i, NumericVector val_x, NumericVector x, IntegerVector col_splits, int n_threads, bool strict_upper);
+RcppExport SEXP _autozyme_az_destiny_sym_spmv(SEXP pSEXP, SEXP row_iSEXP, SEXP val_xSEXP, SEXP xSEXP, SEXP col_splitsSEXP, SEXP n_threadsSEXP, SEXP strict_upperSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerVector >::type p(pSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type row_i(row_iSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type val_x(val_xSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type col_splits(col_splitsSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    Rcpp::traits::input_parameter< bool >::type strict_upper(strict_upperSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_destiny_sym_spmv(p, row_i, val_x, x, col_splits, n_threads, strict_upper));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -377,6 +1017,86 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// az_geiger_bm_ws_create
+SEXP az_geiger_bm_ws_create(SEXP cfg);
+RcppExport SEXP _autozyme_az_geiger_bm_ws_create(SEXP cfgSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type cfg(cfgSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_geiger_bm_ws_create(cfg));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_geiger_ou_ws_create
+SEXP az_geiger_ou_ws_create(SEXP cfg);
+RcppExport SEXP _autozyme_az_geiger_ou_ws_create(SEXP cfgSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type cfg(cfgSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_geiger_ou_ws_create(cfg));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_geiger_ws_set_bounds
+SEXP az_geiger_ws_set_bounds(SEXP ext, SEXP s_lower, SEXP s_upper, SEXP s_is_exp, SEXP s_fail);
+RcppExport SEXP _autozyme_az_geiger_ws_set_bounds(SEXP extSEXP, SEXP s_lowerSEXP, SEXP s_upperSEXP, SEXP s_is_expSEXP, SEXP s_failSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_lower(s_lowerSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_upper(s_upperSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_is_exp(s_is_expSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_fail(s_failSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_geiger_ws_set_bounds(ext, s_lower, s_upper, s_is_exp, s_fail));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_geiger_obj
+SEXP az_geiger_obj(SEXP ext, SEXP s_x);
+RcppExport SEXP _autozyme_az_geiger_obj(SEXP extSEXP, SEXP s_xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_x(s_xSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_geiger_obj(ext, s_x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_geiger_is_live_extptr
+SEXP az_geiger_is_live_extptr(SEXP ext);
+RcppExport SEXP _autozyme_az_geiger_is_live_extptr(SEXP extSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_geiger_is_live_extptr(ext));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_geiger_lik_eval
+SEXP az_geiger_lik_eval(SEXP ext, SEXP s_pars, SEXP s_has_z0);
+RcppExport SEXP _autozyme_az_geiger_lik_eval(SEXP extSEXP, SEXP s_parsSEXP, SEXP s_has_z0SEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_pars(s_parsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_has_z0(s_has_z0SEXP);
+    rcpp_result_gen = Rcpp::wrap(az_geiger_lik_eval(ext, s_pars, s_has_z0));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_geiger_fit_batch
+SEXP az_geiger_fit_batch(SEXP ext, SEXP s_starts, SEXP s_methods, SEXP s_subplex_so);
+RcppExport SEXP _autozyme_az_geiger_fit_batch(SEXP extSEXP, SEXP s_startsSEXP, SEXP s_methodsSEXP, SEXP s_subplex_soSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ext(extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_starts(s_startsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_methods(s_methodsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_subplex_so(s_subplex_soSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_geiger_fit_batch(ext, s_starts, s_methods, s_subplex_so));
+    return rcpp_result_gen;
+END_RCPP
+}
 // fast_smooth_window_cpp
 Rcpp::NumericMatrix fast_smooth_window_cpp(Rcpp::NumericMatrix data, int window_length);
 RcppExport SEXP _autozyme_fast_smooth_window_cpp(SEXP dataSEXP, SEXP window_lengthSEXP) {
@@ -531,18 +1251,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// fast_milor_pdist_one
-S4 fast_milor_pdist_one(NumericMatrix in_x, SEXP row_names);
-RcppExport SEXP _autozyme_fast_milor_pdist_one(SEXP in_xSEXP, SEXP row_namesSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericMatrix >::type in_x(in_xSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type row_names(row_namesSEXP);
-    rcpp_result_gen = Rcpp::wrap(fast_milor_pdist_one(in_x, row_names));
-    return rcpp_result_gen;
-END_RCPP
-}
 // fast_milor_pdist_batch
 List fast_milor_pdist_batch(NumericMatrix rd_mat, IntegerMatrix non_zero, int nh_n, SEXP cell_names, int n_threads);
 RcppExport SEXP _autozyme_fast_milor_pdist_batch(SEXP rd_matSEXP, SEXP non_zeroSEXP, SEXP nh_nSEXP, SEXP cell_namesSEXP, SEXP n_threadsSEXP) {
@@ -642,6 +1350,185 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const arma::mat& >::type A(ASEXP);
     Rcpp::traits::input_parameter< const arma::mat& >::type B(BSEXP);
     rcpp_result_gen = Rcpp::wrap(native_matmul(A, B));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_probe_symbols
+SEXP az_phytools_probe_symbols(SEXP s_blas_path, SEXP s_lapack_path);
+RcppExport SEXP _autozyme_az_phytools_probe_symbols(SEXP s_blas_pathSEXP, SEXP s_lapack_pathSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_blas_path(s_blas_pathSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_lapack_path(s_lapack_pathSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_probe_symbols(s_blas_path, s_lapack_path));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_extptr_is_null
+SEXP az_phytools_extptr_is_null(SEXP s_ext);
+RcppExport SEXP _autozyme_az_phytools_extptr_is_null(SEXP s_extSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ext(s_extSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_extptr_is_null(s_ext));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_fitmk_ctx_create
+SEXP az_phytools_fitmk_ctx_create(SEXP s_N, SEXP s_M, SEXP s_m, SEXP s_root_node0, SEXP s_pi_mode, SEXP s_pi_vec, SEXP s_parent_node0, SEXP s_edge_off, SEXP s_child_node0, SEXP s_edge_uidx0, SEXP s_u_el, SEXP s_tip_xx, SEXP s_rate_map0, SEXP s_mat_expo_sym);
+RcppExport SEXP _autozyme_az_phytools_fitmk_ctx_create(SEXP s_NSEXP, SEXP s_MSEXP, SEXP s_mSEXP, SEXP s_root_node0SEXP, SEXP s_pi_modeSEXP, SEXP s_pi_vecSEXP, SEXP s_parent_node0SEXP, SEXP s_edge_offSEXP, SEXP s_child_node0SEXP, SEXP s_edge_uidx0SEXP, SEXP s_u_elSEXP, SEXP s_tip_xxSEXP, SEXP s_rate_map0SEXP, SEXP s_mat_expo_symSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_N(s_NSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_M(s_MSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_m(s_mSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_node0(s_root_node0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_pi_mode(s_pi_modeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_pi_vec(s_pi_vecSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_parent_node0(s_parent_node0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_edge_off(s_edge_offSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_child_node0(s_child_node0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_edge_uidx0(s_edge_uidx0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_u_el(s_u_elSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_tip_xx(s_tip_xxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_rate_map0(s_rate_map0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_mat_expo_sym(s_mat_expo_symSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_fitmk_ctx_create(s_N, s_M, s_m, s_root_node0, s_pi_mode, s_pi_vec, s_parent_node0, s_edge_off, s_child_node0, s_edge_uidx0, s_u_el, s_tip_xx, s_rate_map0, s_mat_expo_sym));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_fitmk_eval_sym_Q
+SEXP az_phytools_fitmk_eval_sym_Q(SEXP s_ctx, SEXP s_Q, SEXP s_ret_mode);
+RcppExport SEXP _autozyme_az_phytools_fitmk_eval_sym_Q(SEXP s_ctxSEXP, SEXP s_QSEXP, SEXP s_ret_modeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ctx(s_ctxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_Q(s_QSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_ret_mode(s_ret_modeSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_fitmk_eval_sym_Q(s_ctx, s_Q, s_ret_mode));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_fitmk_eval_sym_p
+SEXP az_phytools_fitmk_eval_sym_p(SEXP s_ctx, SEXP s_p, SEXP s_ret_mode);
+RcppExport SEXP _autozyme_az_phytools_fitmk_eval_sym_p(SEXP s_ctxSEXP, SEXP s_pSEXP, SEXP s_ret_modeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ctx(s_ctxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p(s_pSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_ret_mode(s_ret_modeSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_fitmk_eval_sym_p(s_ctx, s_p, s_ret_mode));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_fitmk_eval_pstack
+SEXP az_phytools_fitmk_eval_pstack(SEXP s_ctx, SEXP s_p_stack, SEXP s_ret_mode);
+RcppExport SEXP _autozyme_az_phytools_fitmk_eval_pstack(SEXP s_ctxSEXP, SEXP s_p_stackSEXP, SEXP s_ret_modeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_ctx(s_ctxSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_p_stack(s_p_stackSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_ret_mode(s_ret_modeSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_fitmk_eval_pstack(s_ctx, s_p_stack, s_ret_mode));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_expm_batch
+SEXP az_phytools_expm_batch(SEXP s_Q, SEXP s_u_el, SEXP s_mat_expo_sym);
+RcppExport SEXP _autozyme_az_phytools_expm_batch(SEXP s_QSEXP, SEXP s_u_elSEXP, SEXP s_mat_expo_symSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_Q(s_QSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_u_el(s_u_elSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_mat_expo_sym(s_mat_expo_symSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_expm_batch(s_Q, s_u_el, s_mat_expo_sym));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_phytools_simmap_batch
+SEXP az_phytools_simmap_batch(SEXP s_nsim, SEXP s_base_tree, SEXP s_N, SEXP s_M, SEXP s_m, SEXP s_root0, SEXP s_e1_0, SEXP s_e2_0, SEXP s_el, SEXP s_el_uidx0, SEXP s_root_edges0, SEXP s_child_off, SEXP s_child_edges0, SEXP s_P_stack, SEXP s_L, SEXP s_Q_obj, SEXP s_logL_obj, SEXP s_state_names, SEXP s_me_dimnames, SEXP s_tree_names_ext, SEXP s_simmap_class, SEXP s_order_attr, SEXP s_map_order_val, SEXP s_extra_attrs);
+RcppExport SEXP _autozyme_az_phytools_simmap_batch(SEXP s_nsimSEXP, SEXP s_base_treeSEXP, SEXP s_NSEXP, SEXP s_MSEXP, SEXP s_mSEXP, SEXP s_root0SEXP, SEXP s_e1_0SEXP, SEXP s_e2_0SEXP, SEXP s_elSEXP, SEXP s_el_uidx0SEXP, SEXP s_root_edges0SEXP, SEXP s_child_offSEXP, SEXP s_child_edges0SEXP, SEXP s_P_stackSEXP, SEXP s_LSEXP, SEXP s_Q_objSEXP, SEXP s_logL_objSEXP, SEXP s_state_namesSEXP, SEXP s_me_dimnamesSEXP, SEXP s_tree_names_extSEXP, SEXP s_simmap_classSEXP, SEXP s_order_attrSEXP, SEXP s_map_order_valSEXP, SEXP s_extra_attrsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s_nsim(s_nsimSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_base_tree(s_base_treeSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_N(s_NSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_M(s_MSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_m(s_mSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root0(s_root0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_e1_0(s_e1_0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_e2_0(s_e2_0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_el(s_elSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_el_uidx0(s_el_uidx0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_root_edges0(s_root_edges0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_child_off(s_child_offSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_child_edges0(s_child_edges0SEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_P_stack(s_P_stackSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_L(s_LSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_Q_obj(s_Q_objSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_logL_obj(s_logL_objSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_state_names(s_state_namesSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_me_dimnames(s_me_dimnamesSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_tree_names_ext(s_tree_names_extSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_simmap_class(s_simmap_classSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_order_attr(s_order_attrSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_map_order_val(s_map_order_valSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type s_extra_attrs(s_extra_attrsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_phytools_simmap_batch(s_nsim, s_base_tree, s_N, s_M, s_m, s_root0, s_e1_0, s_e2_0, s_el, s_el_uidx0, s_root_edges0, s_child_off, s_child_edges0, s_P_stack, s_L, s_Q_obj, s_logL_obj, s_state_names, s_me_dimnames, s_tree_names_ext, s_simmap_class, s_order_attr, s_map_order_val, s_extra_attrs));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_picante_build_tree_paths_cpp
+List az_picante_build_tree_paths_cpp(IntegerMatrix tree_edge, int n_tips);
+RcppExport SEXP _autozyme_az_picante_build_tree_paths_cpp(SEXP tree_edgeSEXP, SEXP n_tipsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type tree_edge(tree_edgeSEXP);
+    Rcpp::traits::input_parameter< int >::type n_tips(n_tipsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_picante_build_tree_paths_cpp(tree_edge, n_tips));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_picante_pd_only_cpp
+NumericVector az_picante_pd_only_cpp(IntegerMatrix presence_pa, IntegerVector tip_to_species_orig, IntegerVector path_idx, IntegerVector path_offsets, NumericVector edge_length, LogicalVector empty_mask);
+RcppExport SEXP _autozyme_az_picante_pd_only_cpp(SEXP presence_paSEXP, SEXP tip_to_species_origSEXP, SEXP path_idxSEXP, SEXP path_offsetsSEXP, SEXP edge_lengthSEXP, SEXP empty_maskSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type presence_pa(presence_paSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type tip_to_species_orig(tip_to_species_origSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type path_idx(path_idxSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type path_offsets(path_offsetsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type edge_length(edge_lengthSEXP);
+    Rcpp::traits::input_parameter< LogicalVector >::type empty_mask(empty_maskSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_picante_pd_only_cpp(presence_pa, tip_to_species_orig, path_idx, path_offsets, edge_length, empty_mask));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_picante_summarize_ses_cpp
+List az_picante_summarize_ses_cpp(NumericVector pd_obs, NumericMatrix pd_rand);
+RcppExport SEXP _autozyme_az_picante_summarize_ses_cpp(SEXP pd_obsSEXP, SEXP pd_randSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type pd_obs(pd_obsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type pd_rand(pd_randSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_picante_summarize_ses_cpp(pd_obs, pd_rand));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_picante_pd_taxa_labels_cpp
+List az_picante_pd_taxa_labels_cpp(IntegerMatrix presence_pa, IntegerVector tip_to_species_orig, IntegerVector path_idx, IntegerVector path_offsets, NumericVector edge_length, LogicalVector empty_mask, int runs, int n_threads);
+RcppExport SEXP _autozyme_az_picante_pd_taxa_labels_cpp(SEXP presence_paSEXP, SEXP tip_to_species_origSEXP, SEXP path_idxSEXP, SEXP path_offsetsSEXP, SEXP edge_lengthSEXP, SEXP empty_maskSEXP, SEXP runsSEXP, SEXP n_threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type presence_pa(presence_paSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type tip_to_species_orig(tip_to_species_origSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type path_idx(path_idxSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type path_offsets(path_offsetsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type edge_length(edge_lengthSEXP);
+    Rcpp::traits::input_parameter< LogicalVector >::type empty_mask(empty_maskSEXP);
+    Rcpp::traits::input_parameter< int >::type runs(runsSEXP);
+    Rcpp::traits::input_parameter< int >::type n_threads(n_threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_picante_pd_taxa_labels_cpp(presence_pa, tip_to_species_orig, path_idx, path_offsets, edge_length, empty_mask, runs, n_threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -854,6 +1741,99 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type x_vals(x_valsSEXP);
     Rcpp::traits::input_parameter< int >::type k_val(k_valSEXP);
     rcpp_result_gen = Rcpp::wrap(rctd_cpp_fit_sparse_pair(profiles, y, pair_cols, row_idx_in, n_umi, n_iter, min_change, q_mat, sq_mat, x_vals, k_val));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_rpanda_branching_times
+SEXP az_rpanda_branching_times(SEXP edge_sexp, SEXP elen_sexp, SEXP nbtips_sexp, SEXP nnode_sexp);
+RcppExport SEXP _autozyme_az_rpanda_branching_times(SEXP edge_sexpSEXP, SEXP elen_sexpSEXP, SEXP nbtips_sexpSEXP, SEXP nnode_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type edge_sexp(edge_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type elen_sexp(elen_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nbtips_sexp(nbtips_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nnode_sexp(nnode_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_rpanda_branching_times(edge_sexp, elen_sexp, nbtips_sexp, nnode_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_rpanda_lik_cst
+SEXP az_rpanda_lik_cst(SEXP tj_sexp, SEXP tot_time_sexp, SEXP lamb_sexp, SEXP mu_sexp, SEXP f_sexp, SEXP cond_sexp, SEXP nbtips_sexp);
+RcppExport SEXP _autozyme_az_rpanda_lik_cst(SEXP tj_sexpSEXP, SEXP tot_time_sexpSEXP, SEXP lamb_sexpSEXP, SEXP mu_sexpSEXP, SEXP f_sexpSEXP, SEXP cond_sexpSEXP, SEXP nbtips_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type tj_sexp(tj_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type tot_time_sexp(tot_time_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type lamb_sexp(lamb_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type mu_sexp(mu_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type f_sexp(f_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type cond_sexp(cond_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nbtips_sexp(nbtips_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_rpanda_lik_cst(tj_sexp, tot_time_sexp, lamb_sexp, mu_sexp, f_sexp, cond_sexp, nbtips_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_rpanda_lik_expo
+SEXP az_rpanda_lik_expo(SEXP tj_sexp, SEXP tot_time_sexp, SEXP mode_sexp, SEXP lamb0_sexp, SEXP alpha_sexp, SEXP mu0_sexp, SEXP beta_sexp, SEXP f_sexp, SEXP cond_sexp, SEXP nbtips_sexp, SEXP nthreads_sexp);
+RcppExport SEXP _autozyme_az_rpanda_lik_expo(SEXP tj_sexpSEXP, SEXP tot_time_sexpSEXP, SEXP mode_sexpSEXP, SEXP lamb0_sexpSEXP, SEXP alpha_sexpSEXP, SEXP mu0_sexpSEXP, SEXP beta_sexpSEXP, SEXP f_sexpSEXP, SEXP cond_sexpSEXP, SEXP nbtips_sexpSEXP, SEXP nthreads_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type tj_sexp(tj_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type tot_time_sexp(tot_time_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type mode_sexp(mode_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type lamb0_sexp(lamb0_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type alpha_sexp(alpha_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type mu0_sexp(mu0_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type beta_sexp(beta_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type f_sexp(f_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type cond_sexp(cond_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nbtips_sexp(nbtips_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nthreads_sexp(nthreads_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_rpanda_lik_expo(tj_sexp, tot_time_sexp, mode_sexp, lamb0_sexp, alpha_sexp, mu0_sexp, beta_sexp, f_sexp, cond_sexp, nbtips_sexp, nthreads_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_rpanda_lik_dt
+SEXP az_rpanda_lik_dt(SEXP tj_sexp, SEXP tot_time_sexp, SEXP dt_sexp, SEXP lamb_type_sexp, SEXP lamb_p_sexp, SEXP mu_type_sexp, SEXP mu_p_sexp, SEXP env_tab_sexp, SEXP env_a_sexp, SEXP env_b_sexp, SEXP f_sexp, SEXP cond_sexp, SEXP nbtips_sexp, SEXP nthreads_sexp);
+RcppExport SEXP _autozyme_az_rpanda_lik_dt(SEXP tj_sexpSEXP, SEXP tot_time_sexpSEXP, SEXP dt_sexpSEXP, SEXP lamb_type_sexpSEXP, SEXP lamb_p_sexpSEXP, SEXP mu_type_sexpSEXP, SEXP mu_p_sexpSEXP, SEXP env_tab_sexpSEXP, SEXP env_a_sexpSEXP, SEXP env_b_sexpSEXP, SEXP f_sexpSEXP, SEXP cond_sexpSEXP, SEXP nbtips_sexpSEXP, SEXP nthreads_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type tj_sexp(tj_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type tot_time_sexp(tot_time_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type dt_sexp(dt_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type lamb_type_sexp(lamb_type_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type lamb_p_sexp(lamb_p_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type mu_type_sexp(mu_type_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type mu_p_sexp(mu_p_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type env_tab_sexp(env_tab_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type env_a_sexp(env_a_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type env_b_sexp(env_b_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type f_sexp(f_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type cond_sexp(cond_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nbtips_sexp(nbtips_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nthreads_sexp(nthreads_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_rpanda_lik_dt(tj_sexp, tot_time_sexp, dt_sexp, lamb_type_sexp, lamb_p_sexp, mu_type_sexp, mu_p_sexp, env_tab_sexp, env_a_sexp, env_b_sexp, f_sexp, cond_sexp, nbtips_sexp, nthreads_sexp));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_rpanda_lik_general_dt0
+SEXP az_rpanda_lik_general_dt0(SEXP tj_sexp, SEXP tot_time_sexp, SEXP lamb_type_sexp, SEXP lamb_p_sexp, SEXP mu_type_sexp, SEXP mu_p_sexp, SEXP env_tab_sexp, SEXP env_a_sexp, SEXP env_b_sexp, SEXP f_sexp, SEXP cond_sexp, SEXP nbtips_sexp);
+RcppExport SEXP _autozyme_az_rpanda_lik_general_dt0(SEXP tj_sexpSEXP, SEXP tot_time_sexpSEXP, SEXP lamb_type_sexpSEXP, SEXP lamb_p_sexpSEXP, SEXP mu_type_sexpSEXP, SEXP mu_p_sexpSEXP, SEXP env_tab_sexpSEXP, SEXP env_a_sexpSEXP, SEXP env_b_sexpSEXP, SEXP f_sexpSEXP, SEXP cond_sexpSEXP, SEXP nbtips_sexpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type tj_sexp(tj_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type tot_time_sexp(tot_time_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type lamb_type_sexp(lamb_type_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type lamb_p_sexp(lamb_p_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type mu_type_sexp(mu_type_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type mu_p_sexp(mu_p_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type env_tab_sexp(env_tab_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type env_a_sexp(env_a_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type env_b_sexp(env_b_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type f_sexp(f_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type cond_sexp(cond_sexpSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type nbtips_sexp(nbtips_sexpSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_rpanda_lik_general_dt0(tj_sexp, tot_time_sexp, lamb_type_sexp, lamb_p_sexp, mu_type_sexp, mu_p_sexp, env_tab_sexp, env_a_sexp, env_b_sexp, f_sexp, cond_sexp, nbtips_sexp));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1152,6 +2132,51 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// soupx_p_adjust_BH_matrix
+NumericMatrix soupx_p_adjust_BH_matrix(NumericMatrix mat);
+RcppExport SEXP _autozyme_soupx_p_adjust_BH_matrix(SEXP matSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type mat(matSEXP);
+    rcpp_result_gen = Rcpp::wrap(soupx_p_adjust_BH_matrix(mat));
+    return rcpp_result_gen;
+END_RCPP
+}
+// soupx_cell_cluster_agg_dense
+NumericMatrix soupx_cell_cluster_agg_dense(IntegerVector cellObs_i, IntegerVector cellObs_p, NumericVector cellObs_x, int nG, IntegerVector cluster_per_cell, int nC);
+RcppExport SEXP _autozyme_soupx_cell_cluster_agg_dense(SEXP cellObs_iSEXP, SEXP cellObs_pSEXP, SEXP cellObs_xSEXP, SEXP nGSEXP, SEXP cluster_per_cellSEXP, SEXP nCSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_i(cellObs_iSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_p(cellObs_pSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type cellObs_x(cellObs_xSEXP);
+    Rcpp::traits::input_parameter< int >::type nG(nGSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cluster_per_cell(cluster_per_cellSEXP);
+    Rcpp::traits::input_parameter< int >::type nC(nCSEXP);
+    rcpp_result_gen = Rcpp::wrap(soupx_cell_cluster_agg_dense(cellObs_i, cellObs_p, cellObs_x, nG, cluster_per_cell, nC));
+    return rcpp_result_gen;
+END_RCPP
+}
+// soupx_expand_core
+List soupx_expand_core(IntegerVector cellObs_i, IntegerVector cellObs_p, NumericVector cellObs_x, int nG, IntegerVector clust_per_cell, int nC, NumericVector ws_norm, NumericMatrix nSoup_mat);
+RcppExport SEXP _autozyme_soupx_expand_core(SEXP cellObs_iSEXP, SEXP cellObs_pSEXP, SEXP cellObs_xSEXP, SEXP nGSEXP, SEXP clust_per_cellSEXP, SEXP nCSEXP, SEXP ws_normSEXP, SEXP nSoup_matSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_i(cellObs_iSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cellObs_p(cellObs_pSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type cellObs_x(cellObs_xSEXP);
+    Rcpp::traits::input_parameter< int >::type nG(nGSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type clust_per_cell(clust_per_cellSEXP);
+    Rcpp::traits::input_parameter< int >::type nC(nCSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type ws_norm(ws_normSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type nSoup_mat(nSoup_matSEXP);
+    rcpp_result_gen = Rcpp::wrap(soupx_expand_core(cellObs_i, cellObs_p, cellObs_x, nG, clust_per_cell, nC, ws_norm, nSoup_mat));
+    return rcpp_result_gen;
+END_RCPP
+}
 // nb_Dd_cpp
 List nb_Dd_cpp(NumericVector y, NumericVector mu, double theta_log, NumericVector wt, int level);
 RcppExport SEXP _autozyme_nb_Dd_cpp(SEXP ySEXP, SEXP muSEXP, SEXP theta_logSEXP, SEXP wtSEXP, SEXP levelSEXP) {
@@ -1251,18 +2276,69 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// az_zinb_optimize
+Rcpp::NumericVector az_zinb_optimize(Rcpp::List spec, int workers);
+RcppExport SEXP _autozyme_az_zinb_optimize(SEXP specSEXP, SEXP workersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type spec(specSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_zinb_optimize(spec, workers));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_autozyme_az_ace_probe_symbols", (DL_FUNC) &_autozyme_az_ace_probe_symbols, 2},
+    {"_autozyme_az_ace_ctx_create", (DL_FUNC) &_autozyme_az_ace_ctx_create, 11},
+    {"_autozyme_az_ace_ctx_eval_sym", (DL_FUNC) &_autozyme_az_ace_ctx_eval_sym, 3},
+    {"_autozyme_az_ace_ctx_eval_gen", (DL_FUNC) &_autozyme_az_ace_ctx_eval_gen, 3},
+    {"_autozyme_az_ace_ctx_eval_pstack", (DL_FUNC) &_autozyme_az_ace_ctx_eval_pstack, 3},
+    {"_autozyme_az_ace_reroot_joint", (DL_FUNC) &_autozyme_az_ace_reroot_joint, 8},
+    {"_autozyme_az_aucell_sparse_run", (DL_FUNC) &_autozyme_az_aucell_sparse_run, 10},
+    {"_autozyme_az_aucell_dense_run", (DL_FUNC) &_autozyme_az_aucell_dense_run, 7},
+    {"_autozyme_az_aucell_calc_auc", (DL_FUNC) &_autozyme_az_aucell_calc_auc, 7},
+    {"_autozyme_az_aucell_sample", (DL_FUNC) &_autozyme_az_aucell_sample, 10},
+    {"_autozyme_az_aucell_openmp_enabled", (DL_FUNC) &_autozyme_az_aucell_openmp_enabled, 0},
+    {"_autozyme_az_batchelor_fast_irlba_multibatch_pca_csc", (DL_FUNC) &_autozyme_az_batchelor_fast_irlba_multibatch_pca_csc, 18},
+    {"_autozyme_az_batchelor_fast_multibatch_pca_csc", (DL_FUNC) &_autozyme_az_batchelor_fast_multibatch_pca_csc, 11},
+    {"_autozyme_az_batchelor_fast_multibatch_pca_dense", (DL_FUNC) &_autozyme_az_batchelor_fast_multibatch_pca_dense, 7},
+    {"_autozyme_az_batchelor_fast_mnn_progressive_cpp", (DL_FUNC) &_autozyme_az_batchelor_fast_mnn_progressive_cpp, 7},
+    {"_autozyme_az_batchelor_fast_find_mutual_nn_cpp", (DL_FUNC) &_autozyme_az_batchelor_fast_find_mutual_nn_cpp, 5},
+    {"_autozyme_az_batchelor_fast_tricube_correction_cpp", (DL_FUNC) &_autozyme_az_batchelor_fast_tricube_correction_cpp, 6},
+    {"_autozyme_az_bayesprism_step", (DL_FUNC) &_autozyme_az_bayesprism_step, 4},
+    {"_autozyme_az_bayesprism_chain", (DL_FUNC) &_autozyme_az_bayesprism_chain, 5},
+    {"_autozyme_az_bayesprism_optimize_psi", (DL_FUNC) &_autozyme_az_bayesprism_optimize_psi, 7},
     {"_autozyme_fast_iterate_t_impl", (DL_FUNC) &_autozyme_fast_iterate_t_impl, 13},
+    {"_autozyme_az_biogeobears_calc_loglike_sp", (DL_FUNC) &_autozyme_az_biogeobears_calc_loglike_sp, 22},
+    {"_autozyme_az_biogeobears_fill_qmat", (DL_FUNC) &_autozyme_az_biogeobears_fill_qmat, 10},
+    {"_autozyme_az_biogeobears_assemble_coo", (DL_FUNC) &_autozyme_az_biogeobears_assemble_coo, 21},
+    {"_autozyme_az_caper_probe_symbols", (DL_FUNC) &_autozyme_az_caper_probe_symbols, 2},
+    {"_autozyme_az_caper_clear_cache", (DL_FUNC) &_autozyme_az_caper_clear_cache, 0},
+    {"_autozyme_az_caper_tree_ws_create", (DL_FUNC) &_autozyme_az_caper_tree_ws_create, 7},
+    {"_autozyme_az_caper_tree_blen_transform", (DL_FUNC) &_autozyme_az_caper_tree_blen_transform, 4},
+    {"_autozyme_az_caper_tree_quadform", (DL_FUNC) &_autozyme_az_caper_tree_quadform, 5},
+    {"_autozyme_az_caper_dense_quadform_call", (DL_FUNC) &_autozyme_az_caper_dense_quadform_call, 2},
+    {"_autozyme_az_caper_phyres_dsyevd", (DL_FUNC) &_autozyme_az_caper_phyres_dsyevd, 2},
+    {"_autozyme_az_caper_vcv_array", (DL_FUNC) &_autozyme_az_caper_vcv_array, 8},
+    {"_autozyme_az_caper_verify_vcv_matches_tree", (DL_FUNC) &_autozyme_az_caper_verify_vcv_matches_tree, 2},
     {"_autozyme_cpp_aggregate_triMean", (DL_FUNC) &_autozyme_cpp_aggregate_triMean, 3},
     {"_autozyme_cpp_aggregate_triMean_boot", (DL_FUNC) &_autozyme_cpp_aggregate_triMean_boot, 4},
     {"_autozyme_cpp_outer_Pnull", (DL_FUNC) &_autozyme_cpp_outer_Pnull, 8},
     {"_autozyme_cpp_unified_inner", (DL_FUNC) &_autozyme_cpp_unified_inner, 20},
+    {"_autozyme_az_corhmm_eval_dev", (DL_FUNC) &_autozyme_az_corhmm_eval_dev, 7},
+    {"_autozyme_az_corhmm_anc_scaled", (DL_FUNC) &_autozyme_az_corhmm_anc_scaled, 5},
+    {"_autozyme_az_corhmm_ctx_create", (DL_FUNC) &_autozyme_az_corhmm_ctx_create, 21},
+    {"_autozyme_az_corhmm_anc_marginal", (DL_FUNC) &_autozyme_az_corhmm_anc_marginal, 7},
     {"_autozyme_cpp_updateState", (DL_FUNC) &_autozyme_cpp_updateState, 17},
     {"_autozyme_fast_decontXEM_cpp", (DL_FUNC) &_autozyme_fast_decontXEM_cpp, 11},
     {"_autozyme_fitDisp_zyme", (DL_FUNC) &_autozyme_fitDisp_zyme, 15},
     {"_autozyme_row_trimmed_means", (DL_FUNC) &_autozyme_row_trimmed_means, 3},
     {"_autozyme_fitBeta_zyme", (DL_FUNC) &_autozyme_fitBeta_zyme, 13},
+    {"_autozyme_az_destiny_duplicated_rows", (DL_FUNC) &_autozyme_az_destiny_duplicated_rows, 2},
+    {"_autozyme_az_destiny_diffusion_core", (DL_FUNC) &_autozyme_az_destiny_diffusion_core, 7},
+    {"_autozyme_az_destiny_compute_col_splits", (DL_FUNC) &_autozyme_az_destiny_compute_col_splits, 2},
+    {"_autozyme_az_destiny_sym_spmv", (DL_FUNC) &_autozyme_az_destiny_sym_spmv, 7},
     {"_autozyme_fastgam_fit", (DL_FUNC) &_autozyme_fastgam_fit, 10},
     {"_autozyme_calcEsLeBatchCpp", (DL_FUNC) &_autozyme_calcEsLeBatchCpp, 3},
     {"_autozyme_fastFgseaMultilevelBatchCpp", (DL_FUNC) &_autozyme_fastFgseaMultilevelBatchCpp, 8},
@@ -1273,6 +2349,13 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_omp_filter_pct_lfc", (DL_FUNC) &_autozyme_omp_filter_pct_lfc, 13},
     {"_autozyme_omp_subset_transpose_rank_pval", (DL_FUNC) &_autozyme_omp_subset_transpose_rank_pval, 6},
     {"_autozyme_omp_rank_ustat_pval", (DL_FUNC) &_autozyme_omp_rank_ustat_pval, 5},
+    {"_autozyme_az_geiger_bm_ws_create", (DL_FUNC) &_autozyme_az_geiger_bm_ws_create, 1},
+    {"_autozyme_az_geiger_ou_ws_create", (DL_FUNC) &_autozyme_az_geiger_ou_ws_create, 1},
+    {"_autozyme_az_geiger_ws_set_bounds", (DL_FUNC) &_autozyme_az_geiger_ws_set_bounds, 5},
+    {"_autozyme_az_geiger_obj", (DL_FUNC) &_autozyme_az_geiger_obj, 2},
+    {"_autozyme_az_geiger_is_live_extptr", (DL_FUNC) &_autozyme_az_geiger_is_live_extptr, 1},
+    {"_autozyme_az_geiger_lik_eval", (DL_FUNC) &_autozyme_az_geiger_lik_eval, 3},
+    {"_autozyme_az_geiger_fit_batch", (DL_FUNC) &_autozyme_az_geiger_fit_batch, 4},
     {"_autozyme_fast_smooth_window_cpp", (DL_FUNC) &_autozyme_fast_smooth_window_cpp, 2},
     {"_autozyme_fast_smooth_long_chromosomes_cpp", (DL_FUNC) &_autozyme_fast_smooth_long_chromosomes_cpp, 4},
     {"_autozyme_fast_scale_columns_cpp", (DL_FUNC) &_autozyme_fast_scale_columns_cpp, 2},
@@ -1285,7 +2368,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_fast_cell_prob_cpp", (DL_FUNC) &_autozyme_fast_cell_prob_cpp, 2},
     {"_autozyme_fast_viterbi_adj_cpp", (DL_FUNC) &_autozyme_fast_viterbi_adj_cpp, 5},
     {"_autozyme_zyme_fill_dcast", (DL_FUNC) &_autozyme_zyme_fill_dcast, 5},
-    {"_autozyme_fast_milor_pdist_one", (DL_FUNC) &_autozyme_fast_milor_pdist_one, 2},
     {"_autozyme_fast_milor_pdist_batch", (DL_FUNC) &_autozyme_fast_milor_pdist_batch, 5},
     {"_autozyme_az_blas_gemm", (DL_FUNC) &_autozyme_az_blas_gemm, 6},
     {"_autozyme_az_blas_crossprod", (DL_FUNC) &_autozyme_az_blas_crossprod, 3},
@@ -1294,6 +2376,18 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_native_pca_run", (DL_FUNC) &_autozyme_native_pca_run, 3},
     {"_autozyme_native_cca_formA", (DL_FUNC) &_autozyme_native_cca_formA, 2},
     {"_autozyme_native_matmul", (DL_FUNC) &_autozyme_native_matmul, 2},
+    {"_autozyme_az_phytools_probe_symbols", (DL_FUNC) &_autozyme_az_phytools_probe_symbols, 2},
+    {"_autozyme_az_phytools_extptr_is_null", (DL_FUNC) &_autozyme_az_phytools_extptr_is_null, 1},
+    {"_autozyme_az_phytools_fitmk_ctx_create", (DL_FUNC) &_autozyme_az_phytools_fitmk_ctx_create, 14},
+    {"_autozyme_az_phytools_fitmk_eval_sym_Q", (DL_FUNC) &_autozyme_az_phytools_fitmk_eval_sym_Q, 3},
+    {"_autozyme_az_phytools_fitmk_eval_sym_p", (DL_FUNC) &_autozyme_az_phytools_fitmk_eval_sym_p, 3},
+    {"_autozyme_az_phytools_fitmk_eval_pstack", (DL_FUNC) &_autozyme_az_phytools_fitmk_eval_pstack, 3},
+    {"_autozyme_az_phytools_expm_batch", (DL_FUNC) &_autozyme_az_phytools_expm_batch, 3},
+    {"_autozyme_az_phytools_simmap_batch", (DL_FUNC) &_autozyme_az_phytools_simmap_batch, 24},
+    {"_autozyme_az_picante_build_tree_paths_cpp", (DL_FUNC) &_autozyme_az_picante_build_tree_paths_cpp, 2},
+    {"_autozyme_az_picante_pd_only_cpp", (DL_FUNC) &_autozyme_az_picante_pd_only_cpp, 6},
+    {"_autozyme_az_picante_summarize_ses_cpp", (DL_FUNC) &_autozyme_az_picante_summarize_ses_cpp, 2},
+    {"_autozyme_az_picante_pd_taxa_labels_cpp", (DL_FUNC) &_autozyme_az_picante_pd_taxa_labels_cpp, 8},
     {"_autozyme_rctd_cpp_row_idx1", (DL_FUNC) &_autozyme_rctd_cpp_row_idx1, 2},
     {"_autozyme_rctd_cpp_row_idx_mat", (DL_FUNC) &_autozyme_rctd_cpp_row_idx_mat, 2},
     {"_autozyme_rctd_cpp_calc_log_l_sum", (DL_FUNC) &_autozyme_rctd_cpp_calc_log_l_sum, 7},
@@ -1306,6 +2400,11 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_rctd_cpp_irwls_full_nonbulk", (DL_FUNC) &_autozyme_rctd_cpp_irwls_full_nonbulk, 10},
     {"_autozyme_rctd_cpp_score_sparse_candidates", (DL_FUNC) &_autozyme_rctd_cpp_score_sparse_candidates, 10},
     {"_autozyme_rctd_cpp_fit_sparse_pair", (DL_FUNC) &_autozyme_rctd_cpp_fit_sparse_pair, 11},
+    {"_autozyme_az_rpanda_branching_times", (DL_FUNC) &_autozyme_az_rpanda_branching_times, 4},
+    {"_autozyme_az_rpanda_lik_cst", (DL_FUNC) &_autozyme_az_rpanda_lik_cst, 7},
+    {"_autozyme_az_rpanda_lik_expo", (DL_FUNC) &_autozyme_az_rpanda_lik_expo, 11},
+    {"_autozyme_az_rpanda_lik_dt", (DL_FUNC) &_autozyme_az_rpanda_lik_dt, 14},
+    {"_autozyme_az_rpanda_lik_general_dt0", (DL_FUNC) &_autozyme_az_rpanda_lik_general_dt0, 12},
     {"_autozyme_score_ligands_cpp", (DL_FUNC) &_autozyme_score_ligands_cpp, 5},
     {"_autozyme_fast_lr_outer_triplets_cpp", (DL_FUNC) &_autozyme_fast_lr_outer_triplets_cpp, 2},
     {"_autozyme_turbo_all_in_one_wilcox", (DL_FUNC) &_autozyme_turbo_all_in_one_wilcox, 7},
@@ -1325,6 +2424,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_dgc_group_summary_cpp", (DL_FUNC) &_autozyme_az_dgc_group_summary_cpp, 4},
     {"_autozyme_az_dense_group_summary_cpp", (DL_FUNC) &_autozyme_az_dense_group_summary_cpp, 5},
     {"_autozyme_zyme_soft_assignment", (DL_FUNC) &_autozyme_zyme_soft_assignment, 3},
+    {"_autozyme_soupx_p_adjust_BH_matrix", (DL_FUNC) &_autozyme_soupx_p_adjust_BH_matrix, 1},
+    {"_autozyme_soupx_cell_cluster_agg_dense", (DL_FUNC) &_autozyme_soupx_cell_cluster_agg_dense, 6},
+    {"_autozyme_soupx_expand_core", (DL_FUNC) &_autozyme_soupx_expand_core, 8},
     {"_autozyme_nb_Dd_cpp", (DL_FUNC) &_autozyme_nb_Dd_cpp, 5},
     {"_autozyme_nb_dDeta_log_cpp", (DL_FUNC) &_autozyme_nb_dDeta_log_cpp, 5},
     {"_autozyme_linkinv_log_cpp", (DL_FUNC) &_autozyme_linkinv_log_cpp, 1},
@@ -1332,6 +2434,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_nb_ls_cpp", (DL_FUNC) &_autozyme_nb_ls_cpp, 4},
     {"_autozyme_ucell_fast_scores_dgC", (DL_FUNC) &_autozyme_ucell_fast_scores_dgC, 9},
     {"_autozyme_accelerate_crossprod", (DL_FUNC) &_autozyme_accelerate_crossprod, 1},
+    {"_autozyme_az_zinb_optimize", (DL_FUNC) &_autozyme_az_zinb_optimize, 2},
     {NULL, NULL, 0}
 };
 

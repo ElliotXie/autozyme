@@ -1,7 +1,7 @@
 Package: autozyme
 Type: Package
 Title: Drop-in Accelerators for Scientific R Packages
-Version: 0.3.2
+Version: 0.3.3
 Authors@R: person(given = "Elliot", family = "Xie",
     role = c("aut", "cre"), email = "xie227@wisc.edu")
 Author: Elliot Xie [aut, cre]
@@ -30,8 +30,39 @@ LinkingTo: Rcpp,
     RcppDist
 SystemRequirements: GNU make
 Suggests: testthat (>= 3.0.0),
+ AUCell,
+ BayesPrism,
+ BioGeoBEARS,
+ BiocNeighbors,
+ BiocParallel,
+ BiocSingular,
+ DelayedArray,
+ GSEABase,
+ RPANDA,
+ RSpectra,
  RhpcBLASctl,
+ S4Vectors,
+ SummarizedExperiment,
+ ape,
+ batchelor,
+ caper,
+ cladoRcpp,
+ corHMM,
+ destiny,
+ expm,
+ geiger,
+ jsonlite,
+ nloptr,
+ optimx,
+ phangorn,
+ phytools,
+ picante,
+ pspline,
+ rexpokit,
+ snowfall,
+ subplex,
  yaml,
+ zinbwave,
  future,
  future.apply,
  nichenetr,

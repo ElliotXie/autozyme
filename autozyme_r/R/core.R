@@ -65,6 +65,8 @@ with_disabled <- function(expr) {
 
 .wrap_namespace_fast <- function(fast_fn, original) {
   force(fast_fn); force(original)
+  # Call-sensitive replacements can implement the disable switch themselves.
+  if (isTRUE(attr(fast_fn, "autozyme_self_dispatch", exact = TRUE))) return(fast_fn)
   function(...) {
     if (is_disabled()) {
       return(.zyme_strip_and_forward(original, ...))
@@ -92,19 +94,29 @@ with_disabled <- function(expr) {
 
 .ensure_registered <- function(name) {
   if (!is.null(.zyme_registry[[name]])) return(TRUE)
-  if (!(name %in% .zyme_available_patches())) {
+  patch_file <- ""
+  if (name %in% .zyme_available_patches()) {
+    # Prefer folder layout (inst/patches/<name>/patch.R) when present;
+    # fall back to legacy single-file (inst/patches/<name>.R).
+    patch_file <- system.file("patches", name, "patch.R", package = "autozyme")
+    if (!nzchar(patch_file)) {
+      patch_file <- system.file("patches", paste0(name, ".R"),
+                                package = "autozyme")
+    }
+  }
+  # First-class dev/patches/ support when AUTOZYME_DEV_PATCHES_DIR is set
+  # (e.g. by `zyme package preflight` / `zyme attest --fast`). Keeps normal
+  # user `list_patches()` completely clean of unpromoted dev patches.
+  if (!nzchar(patch_file)) {
+    dev_root <- Sys.getenv("AUTOZYME_DEV_PATCHES_DIR", unset = "")
+    if (nzchar(dev_root)) {
+      cand <- file.path(dev_root, name, "patch.R")
+      if (file.exists(cand)) patch_file <- cand
+    }
+  }
+  if (!nzchar(patch_file)) {
     stop(sprintf(
       "no patch named '%s'; see list_patches() / list_subsets()", name))
-  }
-  # Prefer folder layout (inst/patches/<name>/patch.R) when present;
-  # fall back to legacy single-file (inst/patches/<name>.R).
-  patch_file <- system.file("patches", name, "patch.R", package = "autozyme")
-  if (!nzchar(patch_file)) {
-    patch_file <- system.file("patches", paste0(name, ".R"),
-                              package = "autozyme")
-  }
-  if (!nzchar(patch_file)) {
-    stop(sprintf("patch file for '%s' missing from inst/patches/", name))
   }
   # Each patch gets its own environment with autozyme's namespace as parent
   # so register_patch / Rcpp exports / utils.R helpers resolve, while the
@@ -435,6 +447,14 @@ inject_all <- function() {
 #' @export
 activate <- function(name) {
   resolved <- .resolve_activation_target(name)
+  if (is_disabled()) {
+    if (length(resolved) == 1L && is.character(name) && length(name) == 1L &&
+        !name %in% names(.zyme_subsets)) {
+      return(invisible(FALSE))
+    }
+    out <- stats::setNames(rep(FALSE, length(resolved)), resolved)
+    return(invisible(out))
+  }
   .check_conflicts(resolved)
   if (length(resolved) == 1L && is.character(name) && length(name) == 1L &&
       !name %in% names(.zyme_subsets)) {

@@ -20,8 +20,9 @@ The package compiles C++ (Rcpp) kernels at install. This only really trips up **
 
 ```r
 library(autozyme)
-# autozyme 0.1.0: activated { ... }; skipped { ... } (upstream not installed)
+# autozyme 0.3.3: 32 patches available, 5 subsets -- autozyme::activate(<name>) to enable
 
+autozyme::activate("nichenetr")        # one patch, or a bundle like "scrna_core" / "phylogenetics"
 nichenetr::predict_ligand_activities(...)   # uses fast version transparently
 ```
 

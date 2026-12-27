@@ -48,6 +48,21 @@
   "pass", "metrics_json",
   "framework_version", "package_version", "note",
   "system_os", "system_cpu", "system_ram_gb", "system_threads",
+  "thread_policy", "env_omp_threads", "env_openblas_threads",
+  "env_mkl_threads", "env_blis_threads", "env_numexpr_threads",
+  "env_rcpp_parallel_threads", "env_numba_threads",
+  sep = "\t"
+)
+
+# Pre-2026-06-24 long format (no thread policy/env audit columns).
+.package_verify_header_pre_thread_policy <- paste(
+  "timestamp", "patch_name", "tier", "dataset",
+  "rep_idx", "variant",
+  "sec", "speedup_pct", "speedup_x",
+  "peak_mb", "peak_mb_change_pct", "peak_mb_fold",
+  "pass", "metrics_json",
+  "framework_version", "package_version", "note",
+  "system_os", "system_cpu", "system_ram_gb", "system_threads",
   sep = "\t"
 )
 
@@ -82,6 +97,32 @@
   sysname <- Sys.info()[["sysname"]]
   out <- tryCatch({
     if (identical(sysname, "Windows")) {
+      # Fast in-process Windows Registry read (~0.1ms, zero subprocesses).
+      reg_cpu <- tryCatch(
+        suppressWarnings(
+          utils::readRegistry(
+            "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
+            hive = "HLM"
+          )[["ProcessorNameString"]]
+        ),
+        error = function(e) NULL
+      )
+      if (!is.null(reg_cpu) && length(reg_cpu) && nzchar(trimws(as.character(reg_cpu)[1]))) {
+        return(trimws(as.character(reg_cpu)[1]))
+      }
+      # Fallback: Windows 11 24H2+ removed wmic; prefer PowerShell CIM with wmic fallback.
+      ps <- Sys.which(c("pwsh", "powershell"))
+      ps <- ps[nzchar(ps)]
+      if (length(ps)) {
+        txt <- suppressWarnings(system2(
+          ps[1],
+          c("-NoProfile", "-NonInteractive", "-Command",
+            "(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)"),
+          stdout = TRUE, stderr = FALSE
+        ))
+        txt <- trimws(txt[nzchar(trimws(txt))])
+        if (length(txt)) return(txt[1])
+      }
       txt <- suppressWarnings(system2("wmic", c("cpu", "get", "name", "/value"),
                                        stdout = TRUE, stderr = FALSE))
       for (ln in txt) {
@@ -108,17 +149,41 @@
   sysname <- Sys.info()[["sysname"]]
   bytes <- tryCatch({
     if (identical(sysname, "Windows")) {
-      txt <- suppressWarnings(system2(
-        "wmic",
-        c("computersystem", "get", "TotalPhysicalMemory", "/value"),
-        stdout = TRUE, stderr = FALSE
-      ))
-      hit <- NA_real_
-      for (ln in txt) {
-        m <- regmatches(ln, regexec("TotalPhysicalMemory=([0-9]+)", ln))[[1]]
-        if (length(m) >= 2L) { hit <- as.numeric(m[2]); break }
+      # Fast in-process Win32 GlobalMemoryStatusEx via ps package (~5-10ms, zero subprocesses).
+      ps_bytes <- if (requireNamespace("ps", quietly = TRUE)) {
+        tryCatch(as.numeric(ps::ps_system_memory()[["total"]]), error = function(e) NA_real_)
+      } else {
+        NA_real_
       }
-      hit
+      if (length(ps_bytes) == 1L && is.finite(ps_bytes) && ps_bytes > 0) {
+        ps_bytes
+      } else {
+        ps <- Sys.which(c("pwsh", "powershell"))
+        ps <- ps[nzchar(ps)]
+        if (length(ps)) {
+          txt <- suppressWarnings(system2(
+            ps[1],
+            c("-NoProfile", "-NonInteractive", "-Command",
+              "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"),
+            stdout = TRUE, stderr = FALSE
+          ))
+          txt <- trimws(txt[nzchar(trimws(txt))])
+          if (length(txt) && grepl("^[0-9]+$", txt[1])) as.numeric(txt[1])
+          else NA_real_
+        } else {
+          txt <- suppressWarnings(system2(
+            "wmic",
+            c("computersystem", "get", "TotalPhysicalMemory", "/value"),
+            stdout = TRUE, stderr = FALSE
+          ))
+          hit <- NA_real_
+          for (ln in txt) {
+            m <- regmatches(ln, regexec("TotalPhysicalMemory=([0-9]+)", ln))[[1]]
+            if (length(m) >= 2L) { hit <- as.numeric(m[2]); break }
+          }
+          hit
+        }
+      }
     } else if (identical(sysname, "Linux")) {
       txt <- readLines("/proc/meminfo", warn = FALSE)
       hits <- grep("^MemTotal:", txt, value = TRUE)
@@ -136,43 +201,79 @@
   round(bytes / (1024^3), 1)
 }
 
+# Process-level memoization for static host OS/CPU/RAM strings.
+# On Windows, uncached calls spawned `ver` + 2x PowerShell Get-CimInstance
+# (~1.6s each) twice per rep (~9.6s/rep of pure overhead).
+.sysinfo_static_cache <- new.env(parent = emptyenv())
+
 # Compact system fingerprint for the attest row.
 # Returns list(system_os, system_cpu, system_ram_gb, system_threads).
 .collect_system_info <- function() {
-  info <- Sys.info()
-  sysname <- info[["sysname"]]
-  release <- info[["release"]]
-  if (identical(sysname, "Darwin")) {
-    os_str <- paste0("macOS ", release)
-  } else if (identical(sysname, "Windows")) {
-    # Sys.info()[["release"]] reports "10 x64" on both Win10 and Win11
-    # because Microsoft kept the kernel release "10" for app compat. Use the
-    # build number from `ver` to disambiguate -- Win11 starts at build 22000.
-    release_simple <- sub("\\s.*", "", release)  # strip " x64" suffix
-    build_release <- tryCatch({
-      ver_out <- suppressWarnings(shell("ver", intern = TRUE))
-      m <- regmatches(ver_out, regexec("\\[Version\\s+\\d+\\.\\d+\\.(\\d+)", ver_out))
-      build <- NA_integer_
-      for (mm in m) if (length(mm) >= 2L) { build <- suppressWarnings(as.integer(mm[2])); break }
-      if (is.finite(build) && build >= 22000L && identical(release_simple, "10")) "11"
-      else release_simple
-    }, error = function(e) release_simple)
-    os_str <- paste0("Windows ", build_release)
-  } else {
-    os_str <- paste(sysname, release)
+  if (!exists("os_str", envir = .sysinfo_static_cache, inherits = FALSE)) {
+    info <- Sys.info()
+    sysname <- info[["sysname"]]
+    release <- info[["release"]]
+    if (identical(sysname, "Darwin")) {
+      os_str <- paste0("macOS ", release)
+    } else if (identical(sysname, "Windows")) {
+      # Sys.info()[["release"]] reports "10 x64" on both Win10 and Win11
+      # because Microsoft kept the kernel release "10" for app compat. Read the
+      # build number directly from the Windows Registry (~0.1ms, zero subprocesses)
+      # with `ver` fallback -- Win11 starts at build 22000.
+      release_simple <- sub("\\s.*", "", release)  # strip " x64" suffix
+      build_release <- tryCatch({
+        build <- suppressWarnings(as.integer(
+          utils::readRegistry(
+            "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+            hive = "HLM"
+          )[["CurrentBuildNumber"]]
+        ))
+        if (length(build) != 1L || !is.finite(build)) {
+          ver_out <- suppressWarnings(shell("ver", intern = TRUE))
+          m <- regmatches(ver_out, regexec("\\[Version\\s+\\d+\\.\\d+\\.(\\d+)", ver_out))
+          build <- NA_integer_
+          for (mm in m) if (length(mm) >= 2L) { build <- suppressWarnings(as.integer(mm[2])); break }
+        }
+        if (length(build) == 1L && is.finite(build) && build >= 22000L && identical(release_simple, "10")) "11"
+        else release_simple
+      }, error = function(e) release_simple)
+      os_str <- paste0("Windows ", build_release)
+    } else {
+      os_str <- paste(sysname, release)
+    }
+    cpu <- .detect_cpu_model()
+    ram <- .detect_ram_gb()
+    .sysinfo_static_cache$os_str <- os_str
+    .sysinfo_static_cache$cpu <- cpu
+    .sysinfo_static_cache$ram_str <- if (is.finite(ram)) sprintf("%.1f", ram) else ""
   }
-  cpu <- .detect_cpu_model()
-  ram <- .detect_ram_gb()
-  threads <- Sys.getenv("ZYME_THREADS", "")
-  if (!nzchar(threads)) threads <- Sys.getenv("AUTOZYME_THREADS", "")
-  if (!nzchar(threads)) threads <- Sys.getenv("OMP_NUM_THREADS", "")
-  if (!nzchar(threads)) threads <- Sys.getenv("MKL_NUM_THREADS", "")
-  if (!nzchar(threads)) threads <- Sys.getenv("OPENBLAS_NUM_THREADS", "")
+  env_vals <- Sys.getenv(
+    c(
+      "ZYME_THREADS", "AUTOZYME_THREADS",
+      "OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+      "ZYME_THREAD_POLICY", "BLIS_NUM_THREADS", "NUMEXPR_NUM_THREADS",
+      "RCPP_PARALLEL_NUM_THREADS", "NUMBA_NUM_THREADS"
+    ),
+    unset = "", names = FALSE
+  )
+  threads <- env_vals[1L]
+  if (!nzchar(threads)) threads <- env_vals[2L]
+  if (!nzchar(threads)) threads <- env_vals[3L]
+  if (!nzchar(threads)) threads <- env_vals[4L]
+  if (!nzchar(threads)) threads <- env_vals[5L]
   list(
-    system_os      = os_str,
-    system_cpu     = cpu,
-    system_ram_gb  = if (is.finite(ram)) sprintf("%.1f", ram) else "",
-    system_threads = threads
+    system_os      = .sysinfo_static_cache$os_str,
+    system_cpu     = .sysinfo_static_cache$cpu,
+    system_ram_gb  = .sysinfo_static_cache$ram_str,
+    system_threads = threads,
+    thread_policy = env_vals[6L],
+    env_omp_threads = env_vals[3L],
+    env_openblas_threads = env_vals[5L],
+    env_mkl_threads = env_vals[4L],
+    env_blis_threads = env_vals[7L],
+    env_numexpr_threads = env_vals[8L],
+    env_rcpp_parallel_threads = env_vals[9L],
+    env_numba_threads = env_vals[10L]
   )
 }
 
@@ -297,11 +398,25 @@
   fw_version <- .framework_version()
   sysinfo <- .collect_system_info()
   tier_map <- .tier_dataset_map(task_dir)
-  # Read the active patch's declared tested_against (e.g. "Seurat 5.4.0")
+  # Record the ACTUAL installed upstream package version(s) at runtime (so the
+  # shard always reflects the tested environment, e.g. "batchelor 1.29.1"),
+  # falling back to the patch's declared tested_against only if unavailable.
   pkg_version <- ""
   if (exists(".zyme_registry") && !is.null(.zyme_registry[[name]])) {
-    ta <- .zyme_registry[[name]]$tested_against
-    if (!is.null(ta) && nzchar(ta)) pkg_version <- as.character(ta)
+    entry <- .zyme_registry[[name]]
+    pkgs <- unique(vapply(entry$targets %||% list(), function(t) as.character(t$pkg %||% ""), character(1)))
+    pkgs <- pkgs[nzchar(pkgs)]
+    live_parts <- character(0)
+    for (p in pkgs) {
+      v <- tryCatch(as.character(utils::packageVersion(p)), error = function(e) "")
+      if (nzchar(v)) live_parts <- c(live_parts, paste(p, v))
+    }
+    if (length(live_parts) > 0L) {
+      pkg_version <- paste(live_parts, collapse = ", ")
+    } else {
+      ta <- entry$tested_against
+      if (!is.null(ta) && nzchar(ta)) pkg_version <- as.character(ta)
+    }
   }
 
   header_cols <- .package_verify_header_cols()
@@ -370,7 +485,15 @@
       system_os         = .tsv_sanitize(sysinfo$system_os),
       system_cpu        = .tsv_sanitize(sysinfo$system_cpu),
       system_ram_gb     = .tsv_sanitize(sysinfo$system_ram_gb),
-      system_threads    = .tsv_sanitize(sysinfo$system_threads)
+      system_threads    = .tsv_sanitize(sysinfo$system_threads),
+      thread_policy     = .tsv_sanitize(sysinfo$thread_policy),
+      env_omp_threads   = .tsv_sanitize(sysinfo$env_omp_threads),
+      env_openblas_threads = .tsv_sanitize(sysinfo$env_openblas_threads),
+      env_mkl_threads   = .tsv_sanitize(sysinfo$env_mkl_threads),
+      env_blis_threads  = .tsv_sanitize(sysinfo$env_blis_threads),
+      env_numexpr_threads = .tsv_sanitize(sysinfo$env_numexpr_threads),
+      env_rcpp_parallel_threads = .tsv_sanitize(sysinfo$env_rcpp_parallel_threads),
+      env_numba_threads = .tsv_sanitize(sysinfo$env_numba_threads)
     )
   }
 
@@ -468,13 +591,66 @@
     writeLines(paste(cells, collapse = "\t"), con)
   }
   close(con)
-  file.rename(tmp_path, tsv_path)
-  on.exit()  # clear handler since rename succeeded
+  # file.rename() does NOT throw on failure -- it returns FALSE and emits a
+  # WARNING. Ignoring the return value (as this did) is the actual mechanism by
+  # which pv writes vanished silently: the rename fails, a warning scrolls past,
+  # this returns normally, and the caller reports success for a row that was
+  # never persisted. No tryCatch(error=) can catch that, because there is no
+  # error condition. Check the value.
+  .rename_or_stop(tmp_path, tsv_path)
+  on.exit()  # clear handler: the rename is confirmed
 }
 
 
 # Stream one row to package_verify.tsv after each rep's measurement so a
 # mid-sweep crash never silently drops finished work.
+# Atomically replace `to` with `to`.tmp, or STOP.
+#
+# file.rename() signals failure by returning FALSE and emitting a *warning* --
+# it does NOT throw. So an unchecked `file.rename(tmp, dst)` loses the write
+# silently: the warning scrolls past, the caller returns normally, and a
+# measurement is reported as recorded when the file was never replaced. No
+# tryCatch(error=) helps, because no error condition is ever signalled. This is
+# the mechanism behind the dropped pv writes, and it is why the fix has to
+# inspect the return value rather than wrap the call.
+#
+# withCallingHandlers turns the warning into the message text, so the reason
+# ("Access is denied", "Permission denied", ...) survives into the error.
+.rename_or_stop <- function(from, to) {
+  reason <- NULL
+  ok <- withCallingHandlers(
+    file.rename(from, to),
+    warning = function(w) {
+      reason <<- conditionMessage(w)
+      invokeRestart("muffleWarning")
+    }
+  )
+  if (!isTRUE(ok)) {
+    stop(sprintf(
+      "could not replace '%s' (the write did NOT land): %s\nA measurement that was not recorded did not happen -- refusing to report success for it. Fix the cause and re-run.",
+      to, if (is.null(reason)) "file.rename() returned FALSE" else reason),
+      call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+
+# Raise on a failed package_verify.tsv write.
+#
+# These writes used to be wrapped in tryCatch(..., error = message(...)): the
+# row was lost, a warning scrolled past, and verify_patch carried on to return
+# normally with rc=0 and "ALL PASS" on stdout. That is how dropped writes stayed
+# hidden for weeks, and why sweeps had to be babysat by hand-counting rows.
+# package_verify.tsv IS the product of a verify run -- a measurement that was
+# not recorded did not happen -- so a write failure must stop the run, never be
+# downgraded to a message.
+.stop_pv_write_failed <- function(what, e) {
+  stop(sprintf(
+    "package_verify.tsv write FAILED (%s): %s\nA measurement that was not recorded did not happen -- refusing to report success for it. Fix the cause and re-run.",
+    what, conditionMessage(e)), call. = FALSE)
+}
+
+
 .append_one_pv_row <- function(task_dir, name, tier, variant, rep_idx,
                                 sec = NA_real_, peak_mb = NA_real_,
                                 speedup_pct = NA_real_, speedup_x = NA_real_,
@@ -510,7 +686,15 @@
     system_os = .tsv_sanitize(sysinfo$system_os),
     system_cpu = .tsv_sanitize(sysinfo$system_cpu),
     system_ram_gb = .tsv_sanitize(sysinfo$system_ram_gb),
-    system_threads = .tsv_sanitize(sysinfo$system_threads)
+    system_threads = .tsv_sanitize(sysinfo$system_threads),
+    thread_policy = .tsv_sanitize(sysinfo$thread_policy),
+    env_omp_threads = .tsv_sanitize(sysinfo$env_omp_threads),
+    env_openblas_threads = .tsv_sanitize(sysinfo$env_openblas_threads),
+    env_mkl_threads = .tsv_sanitize(sysinfo$env_mkl_threads),
+    env_blis_threads = .tsv_sanitize(sysinfo$env_blis_threads),
+    env_numexpr_threads = .tsv_sanitize(sysinfo$env_numexpr_threads),
+    env_rcpp_parallel_threads = .tsv_sanitize(sysinfo$env_rcpp_parallel_threads),
+    env_numba_threads = .tsv_sanitize(sysinfo$env_numba_threads)
   )
   existing_rows <- list()
   if (file.exists(tsv_path)) {
@@ -555,7 +739,9 @@
     writeLines(paste(cells, collapse = "\t"), con)
   }
   close(con)
-  file.rename(tmp_path, tsv_path)
+  # See .rename_or_stop: file.rename() warns and returns FALSE rather than
+  # throwing, so an unchecked call loses the write silently.
+  .rename_or_stop(tmp_path, tsv_path)
   on.exit()
   invisible(NULL)
 }
@@ -616,6 +802,10 @@
   strsplit(.package_verify_header_legacy, "\t", fixed = TRUE)[[1]]
 }
 
+.package_verify_header_cols_pre_thread_policy <- function() {
+  strsplit(.package_verify_header_pre_thread_policy, "\t", fixed = TRUE)[[1]]
+}
+
 .package_verify_header_cols_pre_pkgver <- function() {
   strsplit(.package_verify_header_pre_pkgver, "\t", fixed = TRUE)[[1]]
 }
@@ -631,9 +821,10 @@
 .is_known_package_verify_header_cols <- function(cols) {
   if (!length(cols)) return(FALSE)
   current <- .package_verify_header_cols()
+  pre_thread_policy <- .package_verify_header_cols_pre_thread_policy()
   pre_pkgver <- .package_verify_header_cols_pre_pkgver()
   legacy <- .package_verify_header_cols_legacy()
-  known <- list(current, pre_pkgver, legacy)
+  known <- list(current, pre_thread_policy, pre_pkgver, legacy)
   if (any(vapply(known, function(k) identical(cols, k), logical(1)))) {
     return(TRUE)
   }
@@ -655,6 +846,7 @@
   }
   norm <- .normalize_tsv_header_line(lines[1])
   if (identical(norm, .package_verify_header) ||
+      identical(norm, .package_verify_header_pre_thread_policy) ||
       identical(norm, .package_verify_header_pre_pkgver) ||
       identical(norm, .package_verify_header_legacy)) {
     return(invisible(NULL))
@@ -752,17 +944,30 @@
 .ensure_task_thread_env <- function(task_dir) {
   threads <- .resolve_baseline_threads(task_dir)
   t <- as.character(threads)
+  policy <- Sys.getenv("ZYME_THREAD_POLICY", unset = "default_budgeted")
+  policy <- tolower(gsub("-", "_", policy))
+  if (!policy %in% c("default_budgeted", "blas_budgeted", "outer_budgeted", "serial")) {
+    policy <- "default_budgeted"
+  }
+  low_level <- if (identical(policy, "outer_budgeted") ||
+                   identical(policy, "serial")) 1L else threads
+  outer <- if (identical(policy, "blas_budgeted") ||
+              identical(policy, "serial")) 1L else threads
   Sys.setenv(
     ZYME_THREADS = t,
     AUTOZYME_THREADS = t,
-    OMP_NUM_THREADS = t,
-    OPENBLAS_NUM_THREADS = t,
-    MKL_NUM_THREADS = t,
-    VECLIB_MAXIMUM_THREADS = t,
-    NUMEXPR_NUM_THREADS = t
+    ZYME_THREAD_POLICY = policy,
+    OMP_NUM_THREADS = as.character(low_level),
+    OPENBLAS_NUM_THREADS = as.character(low_level),
+    MKL_NUM_THREADS = as.character(low_level),
+    BLIS_NUM_THREADS = as.character(low_level),
+    VECLIB_MAXIMUM_THREADS = as.character(low_level),
+    NUMEXPR_NUM_THREADS = as.character(low_level),
+    AUTOZYME_OUTER_THREADS = as.character(outer),
+    RCPP_PARALLEL_NUM_THREADS = as.character(outer)
   )
   if (requireNamespace("RcppParallel", quietly = TRUE)) {
-    RcppParallel::setThreadOptions(numThreads = threads)
+    RcppParallel::setThreadOptions(numThreads = outer)
   }
   invisible(threads)
 }
@@ -775,26 +980,66 @@
     threads <- suppressWarnings(as.integer(raw))
     if (is.na(threads) || threads < 1L) threads <- 1L
   }
-  # set_threads() does the full propagation: env vars (OMP/MKL/OPENBLAS/...)
-  # + RcppParallel cap + RhpcBLASctl + the R-level `options(autozyme.threads
-  # = N)` that patches like nichenetr/vegan/wgcna/clusterprofiler check
-  # via getOption("autozyme.threads", default). Without setting the R
-  # option, those patches default to N=14 regardless of attest's --threads,
-  # producing unfair speedup numbers (T=1 baseline vs 14-thread patched).
-  if (exists("set_threads", envir = asNamespace("autozyme"))) {
-    autozyme::set_threads(threads)
-  } else {
-    if (requireNamespace("RcppParallel", quietly = TRUE)) {
-      RcppParallel::setThreadOptions(numThreads = threads)
-    }
-    options(autozyme.threads = threads)
+  policy <- Sys.getenv("ZYME_THREAD_POLICY", unset = "default_budgeted")
+  policy <- tolower(gsub("-", "_", policy))
+  if (!policy %in% c("default_budgeted", "blas_budgeted", "outer_budgeted", "serial")) {
+    policy <- "default_budgeted"
   }
+  low_level <- if (identical(policy, "outer_budgeted") ||
+                   identical(policy, "serial")) 1L else threads
+  outer <- if (identical(policy, "blas_budgeted") ||
+              identical(policy, "serial")) 1L else threads
+
+  Sys.setenv(
+    ZYME_THREADS = as.character(threads),
+    AUTOZYME_THREADS = as.character(threads),
+    ZYME_THREAD_POLICY = policy,
+    OMP_NUM_THREADS = as.character(low_level),
+    OPENBLAS_NUM_THREADS = as.character(low_level),
+    MKL_NUM_THREADS = as.character(low_level),
+    BLIS_NUM_THREADS = as.character(low_level),
+    VECLIB_MAXIMUM_THREADS = as.character(low_level),
+    NUMEXPR_NUM_THREADS = as.character(low_level),
+    AUTOZYME_OUTER_THREADS = as.character(outer),
+    RCPP_PARALLEL_NUM_THREADS = as.character(outer)
+  )
+  if (requireNamespace("RhpcBLASctl", quietly = TRUE)) {
+    try(RhpcBLASctl::blas_set_num_threads(low_level), silent = TRUE)
+    try(RhpcBLASctl::omp_set_num_threads(low_level), silent = TRUE)
+  }
+  if (requireNamespace("RcppParallel", quietly = TRUE)) {
+    try(RcppParallel::setThreadOptions(numThreads = outer), silent = TRUE)
+  }
+  options(autozyme.threads = outer)
   invisible(threads)
 }
 
+# CPU seconds of this process and its waited-for children. Windows reports no
+# child times, so those come back NA and count as zero. Workers that outlive the
+# call (Snow) are not counted on any platform.
+.cpu_seconds <- function() {
+  sum(proc.time()[c("user.self", "sys.self", "user.child", "sys.child")], na.rm = TRUE)
+}
+
+# A thread budget of 1 is a claim about the CPU actually used, and thread
+# environment variables only state the intent: native code can override them.
+# Returns a metric entry for the patched run, or NULL when the budget is above 1
+# or the call is too short for CPU clocks to resolve the ratio.
+.cpu_per_wall_limit_1t <- 1.2
+.cpu_per_wall_min_wall_sec <- 1
+
+.one_thread_cpu_metric <- function(elapsed_sec, cpu_sec, threads) {
+  if (!identical(as.integer(threads), 1L)) return(NULL)
+  if (!is.finite(elapsed_sec) || elapsed_sec < .cpu_per_wall_min_wall_sec) return(NULL)
+  ratio <- cpu_sec / elapsed_sec
+  list(value = ratio, threshold = .cpu_per_wall_limit_1t, comparator = "lte",
+       pass = ratio <= .cpu_per_wall_limit_1t, threshold_label = "absolute")
+}
+
 # Spawn a fresh-Rscript subprocess for one (baseline OR patched) measurement.
-# Returns list(elapsed_sec, peak_mb):
+# Returns list(elapsed_sec, cpu_sec, peak_mb):
 #   - elapsed_sec: timed `patch$smoke$call` region from the worker's JSON.
+#   - cpu_sec: CPU seconds over that same region, from the worker's JSON.
 #   - peak_mb: OS peak RSS over the subprocess's whole lifetime, captured
 #     by wrapping Rscript with /usr/bin/time -l/-v -o <file>. Returns NA on
 #     platforms where /usr/bin/time isn't available (Windows, minimal
@@ -881,11 +1126,12 @@
   if (!length(lines)) {
     stop("verify-worker printed no stdout (expected JSON)", call. = FALSE)
   }
-  pat <- '\\{\\s*"elapsed_sec"\\s*:\\s*([-+0-9.eE]+)\\s*\\}'
+  pat <- '\\{\\s*"elapsed_sec"\\s*:\\s*([-+0-9.eE]+)\\s*,\\s*"cpu_sec"\\s*:\\s*([-+0-9.eE]+)\\s*\\}'
   for (ln in rev(lines)) {
     m <- regmatches(ln, regexec(pat, ln))[[1]]
-    if (length(m) == 2L) {
-      return(list(elapsed_sec = as.numeric(m[2]), peak_mb = peak_mb))
+    if (length(m) == 3L) {
+      return(list(elapsed_sec = as.numeric(m[2]), cpu_sec = as.numeric(m[3]),
+                  peak_mb = peak_mb))
     }
   }
   if (!is.null(status) && status != 0L) {
@@ -969,7 +1215,7 @@
   TRUE
 }
 
-.cached_baseline_stats <- function(task_dir, name, tier) {
+.cached_baseline_stats <- function(task_dir, name, tier, pkg_version = "") {
   tsv_path <- file.path(task_dir, "package_verify.tsv")
   if (!file.exists(tsv_path)) {
     stop("package_verify.tsv not found; cannot reuse baseline timing: ",
@@ -985,22 +1231,25 @@
            call. = FALSE)
     }
   )
-  if (!nrow(df) || !all(c("timestamp", "patch_name", "tier", "variant", "sec") %in% names(df))) {
+  needed <- c("timestamp", "patch_name", "tier", "variant", "sec", "rep_idx")
+  if (!nrow(df) || !all(needed %in% names(df))) {
     stop("package_verify.tsv has no long-format baseline rows", call. = FALSE)
   }
   keep <- df$patch_name == name & df$tier == tier & df$variant == "baseline"
+  keep[is.na(keep)] <- FALSE
   df <- df[keep, , drop = FALSE]
   if (!nrow(df)) {
     stop("no cached baseline timing for patch '", name, "', tier '", tier,
          "' in ", tsv_path, call. = FALSE)
   }
 
-  # no_baseline_confirm deliberately skips a fresh upstream confirmation run,
-  # so never let it borrow baselines from another host or thread setting.
-  # This matters on Windows where Rblas/OpenBLAS selection changes the thread
-  # row semantics and old package_verify files may mix macOS + Windows rows.
+  # A reused baseline must come from the same measurement protocol on the same
+  # kind of machine: OS, CPU model, thread setting and the upstream version the
+  # patch is tested against. RAM size is not part of the key -- nodes of one
+  # CPU model carry different memory (503 vs 1007 GB on Platform R) without a
+  # timing difference. Node-to-node drift is caught by the confirmation rep.
   sysinfo <- .collect_system_info()
-  required_cols <- c("system_os", "system_cpu", "system_ram_gb", "system_threads")
+  required_cols <- c("system_os", "system_cpu", "system_threads")
   missing_cols <- setdiff(required_cols, names(df))
   if (length(missing_cols)) {
     stop(
@@ -1010,15 +1259,19 @@
       call. = FALSE
     )
   }
-  .same_cell <- function(col, value) {
-    x <- as.character(df[[col]])
+  .col <- function(col) {
+    x <- if (col %in% names(df)) as.character(df[[col]]) else rep("", nrow(df))
     x[is.na(x)] <- ""
-    identical(value, "") | x == value
+    x
   }
+  .same_cell <- function(col, value) {
+    identical(value, "") | .col(col) == value
+  }
+  pkg_version <- if (is.null(pkg_version) || is.na(pkg_version)) "" else as.character(pkg_version)
   exact <- .same_cell("system_os", sysinfo$system_os) &
            .same_cell("system_cpu", sysinfo$system_cpu) &
-           .same_cell("system_ram_gb", sysinfo$system_ram_gb) &
-           .same_cell("system_threads", sysinfo$system_threads)
+           .same_cell("system_threads", sysinfo$system_threads) &
+           (!nzchar(pkg_version) | .col("package_version") == pkg_version)
   df <- df[exact, , drop = FALSE]
   if (!nrow(df)) {
     stop(
@@ -1026,24 +1279,26 @@
       "' on current host/thread (",
       "system_os=", sysinfo$system_os,
       ", system_cpu=", sysinfo$system_cpu,
-      ", system_ram_gb=", sysinfo$system_ram_gb,
       ", system_threads=", sysinfo$system_threads,
+      ", package_version=", pkg_version,
       ") in ", tsv_path,
       call. = FALSE
     )
   }
 
-  secs <- suppressWarnings(as.numeric(df$sec))
-  ok <- is.finite(secs) & secs > 0 & nzchar(df$timestamp)
+  secs_all <- suppressWarnings(as.numeric(df$sec))
+  reps_all <- suppressWarnings(as.integer(df$rep_idx))
+  ok <- is.finite(secs_all) & secs_all > 0 & nzchar(.col("timestamp")) &
+        !is.na(reps_all) & reps_all >= 1L
   df <- df[ok, , drop = FALSE]
   if (!nrow(df)) {
     stop("cached baseline timing rows for tier '", tier,
          "' have no finite positive sec values", call. = FALSE)
   }
-  note_col <- if ("note" %in% names(df)) as.character(df$note) else rep("", nrow(df))
+  note_col <- .col("note")
   comparable <- vapply(note_col, .is_subprocess_peak_baseline_note, logical(1L))
-  df_comp <- df[comparable, , drop = FALSE]
-  if (!nrow(df_comp)) {
+  df <- df[comparable, , drop = FALSE]
+  if (!nrow(df)) {
     stop(
       "cached baseline for patch '", name, "', tier '", tier,
       "' has only non-comparable peak_mb rows (note absorbed:/migrated:). ",
@@ -1052,24 +1307,46 @@
       call. = FALSE
     )
   }
-  latest <- max(df_comp$timestamp)
-  df_latest <- df_comp[df_comp$timestamp == latest, , drop = FALSE]
-  secs <- suppressWarnings(as.numeric(df_latest$sec))
-  secs <- secs[is.finite(secs) & secs > 0]
-  peaks <- if ("peak_mb" %in% names(df_latest)) {
-    suppressWarnings(as.numeric(df_latest$peak_mb))
+
+  # The newest measurement session: every run numbers its reps from 1, so the
+  # session starts at the last rep_idx == 1 row in time order. This matches the
+  # publisher's latest-attest selection; a confirmation rep (rep_idx = n + 1)
+  # joins the session it confirmed.
+  reps <- as.integer(df$rep_idx)
+  ord <- order(df$timestamp, reps)
+  df <- df[ord, , drop = FALSE]
+  reps <- reps[ord]
+  starts <- which(reps == 1L)
+  if (length(starts)) df <- df[seq(max(starts), nrow(df)), , drop = FALSE]
+  secs <- suppressWarnings(as.numeric(df$sec))
+  peaks <- if ("peak_mb" %in% names(df)) {
+    suppressWarnings(as.numeric(df$peak_mb))
   } else {
     numeric(0)
   }
   peaks <- peaks[is.finite(peaks) & peaks > 0]
-  list(secs = secs, peaks_mb = peaks, timestamp = latest)
+  list(secs = secs, peaks_mb = peaks, timestamp = df$timestamp[1L],
+       max_rep_idx = max(as.integer(df$rep_idx)))
+}
+
+# Relative tolerance for a baseline confirmation rep: the larger of
+# `min_tol` and twice the cached session's coefficient of variation.
+.baseline_confirm_tolerance <- function(cached_secs, min_tol = 0.10) {
+  secs <- cached_secs[is.finite(cached_secs) & cached_secs > 0]
+  cv <- if (length(secs) >= 2L) stats::sd(secs) / mean(secs) else 0
+  max(min_tol, 2 * cv)
 }
 
 .verify_one_tier <- function(patch, name, task_dir, tier, thresholds,
                              evaluate_path, reps, verbose,
                              intrinsic_noise = list(),
                              no_baseline_confirm = FALSE,
-                             patched_only = FALSE) {
+                             patched_only = FALSE,
+                             baseline_only = FALSE,
+                             fail_fast = TRUE,
+                             skip_repeat_eval = FALSE,
+                             reuse_baseline = FALSE,
+                             baseline_tol = 0.10) {
   # Auto-escalation: when reps == 2, the loop may grow `target` by 1 if the
   # two reps' speedup_x disagree by >20% (max/min > 1.20). Explicit reps>=3
   # disables this -- caller asked for a fixed sample size and gets exactly it.
@@ -1081,12 +1358,39 @@
   per_rep_all_pass <- logical(0)
   cached_baseline <- NULL
   cached_ref_source <- NULL
+  pkg_version <- if (is.null(patch$tested_against)) "" else as.character(patch$tested_against)[1L]
 
   if (isTRUE(no_baseline_confirm)) {
-    cached_baseline <- .cached_baseline_stats(task_dir, name, tier)
+    cached_baseline <- .cached_baseline_stats(task_dir, name, tier, pkg_version)
     baseline_secs <- cached_baseline$secs
     baseline_peaks_mb <- cached_baseline$peaks_mb
     cached_ref_source <- .cached_reference_dir(task_dir, tier)
+  }
+
+  # Baseline reuse: the upstream code does not change between attests, so a
+  # previous session of >= 2 baseline reps from the same protocol, machine
+  # class, thread setting and upstream version stands in for a fresh one. Rep 1
+  # still runs one baseline in this job, paired with the patched reps: within
+  # tolerance it joins the cached session as one more rep; outside tolerance it
+  # becomes rep 1 of a fresh paired measurement.
+  #   reuse_state: "off" | "pending" (confirm at rep 1) | "accepted" | "drift"
+  reuse_state <- "off"
+  reuse_ref_dir <- NULL
+  if (!isTRUE(no_baseline_confirm) && isTRUE(reuse_baseline) &&
+      !isTRUE(patched_only) && !isTRUE(baseline_only)) {
+    cb <- tryCatch(.cached_baseline_stats(task_dir, name, tier, pkg_version),
+                   error = function(e) e)
+    if (inherits(cb, "error")) {
+      if (verbose) cat(sprintf("--- baseline reuse: none (%s) ---\n",
+                               conditionMessage(cb)))
+    } else if (length(cb$secs) < 2L) {
+      if (verbose) cat(sprintf(
+        "--- baseline reuse: none (latest session has %d rep; need >= 2) ---\n",
+        length(cb$secs)))
+    } else {
+      cached_baseline <- cb
+      reuse_state <- "pending"
+    }
   }
 
   # patched-only mode: measure ONLY the patch (no baseline, no concordance).
@@ -1118,8 +1422,9 @@
         .append_one_pv_row(task_dir, name, tier, "patched", po_rep,
                            sec = p_res$elapsed_sec, peak_mb = p_res$peak_mb,
                            note = "patched-only"),
-        error = function(e) message("checkpoint patched-only write failed: ",
-                                    conditionMessage(e))
+        error = function(e) .stop_pv_write_failed(
+          sprintf("%s tier=%s variant=patched rep=%d [patched-only]",
+                  name, tier, po_rep), e)
       )
       unlink(temp_dir, recursive = TRUE)
     }
@@ -1146,6 +1451,73 @@
       baseline_peaks_mb = numeric(0),
       patched_peaks_mb  = po_peaks,
       per_rep_pass      = rep(NA, length(po_secs)),
+      baseline_cached   = FALSE,
+      baseline_cache_timestamp = ""
+    ))
+  }
+
+  # baseline-only mode: measure ONLY the upstream baseline (no patch, no
+  # concordance). Symmetric to patched-only -- for (re)filling a baseline at a
+  # thread count / after environment drift without re-running the patched
+  # variant. speedup/pass are left NA (no patched to compare); evaluate.R is
+  # skipped, but the fresh output is persisted so a later
+  # `no_baseline_confirm = TRUE` run can use it for concordance.
+  if (isTRUE(baseline_only)) {
+    bo_secs <- numeric(0)
+    bo_peaks <- numeric(0)
+    for (bo_rep in seq_len(reps)) {
+      if (verbose) cat(sprintf("=== rep %d/%d (baseline-only) ===\n", bo_rep, reps))
+      temp_dir <- tempfile(".autozyme_verify_", tmpdir = task_dir)
+      ref_dir <- file.path(temp_dir, sprintf("reference_output_%s", tier))
+      dir.create(ref_dir, recursive = TRUE)
+      if (verbose) cat(sprintf(
+        "--- baseline (upstream %s) [baseline-only, no patch] ---\n",
+        patch$upstream))
+      b_res <- .run_worker(name, task_dir, tier, ref_dir,
+                           activate = FALSE, verbose = verbose)
+      bo_secs[bo_rep] <- b_res$elapsed_sec
+      bo_peaks[bo_rep] <- b_res$peak_mb
+      if (verbose) {
+        peak_s <- if (is.finite(b_res$peak_mb))
+          sprintf("  peak_rss: %.1f MB", b_res$peak_mb) else ""
+        cat(sprintf("  time: %.3f sec%s\n", b_res$elapsed_sec, peak_s))
+      }
+      if (bo_rep == 1L) {
+        .persist_reference_output(ref_dir, task_dir, tier)
+      }
+      tryCatch(
+        .append_one_pv_row(task_dir, name, tier, "baseline", bo_rep,
+                           sec = b_res$elapsed_sec, peak_mb = b_res$peak_mb,
+                           note = "baseline-only"),
+        error = function(e) .stop_pv_write_failed(
+          sprintf("%s tier=%s variant=baseline rep=%d [baseline-only]",
+                  name, tier, bo_rep), e)
+      )
+      unlink(temp_dir, recursive = TRUE)
+    }
+    bl_peaks <- bo_peaks[is.finite(bo_peaks)]
+    if (verbose) {
+      cat(sprintf("\n--- timing (baseline-only, median of %d reps) ---\n",
+                  length(bo_secs)))
+      cat(sprintf("  baseline: %.3f sec  (reps: %s)\n",
+                  stats::median(bo_secs),
+                  paste(sprintf("%.2f", bo_secs), collapse = ", ")))
+      cat("  patched:  SKIPPED (baseline-only) -- speedup NA, concordance NA\n")
+    }
+    return(list(
+      tier              = tier,
+      baseline_sec      = stats::median(bo_secs),
+      patched_sec       = NA_real_,
+      baseline_peak_mb  = if (length(bl_peaks)) stats::median(bl_peaks) else NA_real_,
+      patched_peak_mb   = NA_real_,
+      metrics           = list(),
+      all_pass          = NA,
+      reps              = length(bo_secs),
+      baseline_secs     = bo_secs,
+      patched_secs      = numeric(0),
+      baseline_peaks_mb = bo_peaks,
+      patched_peaks_mb  = numeric(0),
+      per_rep_pass      = rep(NA, length(bo_secs)),
       baseline_cached   = FALSE,
       baseline_cache_timestamp = ""
     ))
@@ -1238,8 +1610,63 @@
       rm(.fw_target, .fw_link_dst)
     }
 
-    if (isTRUE(no_baseline_confirm)) {
-      .copy_cached_reference_output(cached_ref_source, ref_dir)
+    eval_ref_dir <- ref_dir
+    if (identical(reuse_state, "accepted")) {
+      # Reps 2..N after an accepted confirmation: evaluate against the
+      # confirmation rep's fresh upstream output, persisted at rep 1.
+      eval_ref_dir <- reuse_ref_dir
+    } else if (identical(reuse_state, "pending")) {
+      cached_med <- stats::median(cached_baseline$secs)
+      tol <- .baseline_confirm_tolerance(cached_baseline$secs, baseline_tol)
+      if (verbose) cat(sprintf(
+        "--- baseline confirmation (upstream %s; cached session %s, %d reps, median %.3f sec) ---\n",
+        patch$upstream, cached_baseline$timestamp,
+        length(cached_baseline$secs), cached_med))
+      b_res <- .run_worker(
+        name, task_dir, tier, ref_dir, activate = FALSE, verbose = verbose
+      )
+      delta <- (b_res$elapsed_sec - cached_med) / cached_med
+      .persist_reference_output(ref_dir, task_dir, tier)
+      if (abs(delta) <= tol) {
+        reuse_state <- "accepted"
+        reuse_ref_dir <- file.path(task_dir, sprintf("reference_output_%s", tier))
+        confirm_idx <- cached_baseline$max_rep_idx + 1L
+        baseline_secs <- c(cached_baseline$secs, b_res$elapsed_sec)
+        baseline_peaks_mb <- c(cached_baseline$peaks_mb, b_res$peak_mb)
+        confirm_note <- sprintf("baseline confirm ok %+.1f%% (tol %.1f%%) vs session %s",
+                                100 * delta, 100 * tol, cached_baseline$timestamp)
+        if (verbose) cat(sprintf(
+          "  time: %.3f sec  -> %s; reusing %d cached reps\n",
+          b_res$elapsed_sec, confirm_note, length(cached_baseline$secs)))
+        tryCatch(
+          .append_one_pv_row(task_dir, name, tier, "baseline", confirm_idx,
+                             sec = b_res$elapsed_sec, peak_mb = b_res$peak_mb,
+                             note = confirm_note),
+          error = function(e) .stop_pv_write_failed(
+            sprintf("%s tier=%s variant=baseline rep=%d [confirm]",
+                    name, tier, confirm_idx), e)
+        )
+      } else {
+        reuse_state <- "drift"
+        drift_note <- sprintf("baseline drift %+.1f%% (tol %.1f%%) vs session %s; fresh paired run",
+                              100 * delta, 100 * tol, cached_baseline$timestamp)
+        if (verbose) cat(sprintf("  time: %.3f sec  -> %s\n",
+                                 b_res$elapsed_sec, drift_note))
+        cached_baseline <- NULL
+        baseline_secs[rep] <- b_res$elapsed_sec
+        baseline_peaks_mb[rep] <- b_res$peak_mb
+        tryCatch(
+          .append_one_pv_row(task_dir, name, tier, "baseline", rep,
+                             sec = b_res$elapsed_sec, peak_mb = b_res$peak_mb,
+                             note = drift_note),
+          error = function(e) .stop_pv_write_failed(
+            sprintf("%s tier=%s variant=baseline rep=%d", name, tier, rep), e)
+        )
+      }
+    } else if (isTRUE(no_baseline_confirm)) {
+      # Point evaluate.R directly at the read-only cached reference directory
+      # instead of copying potentially multi-hundred-MB RDS files every rep.
+      eval_ref_dir <- cached_ref_source
       if (verbose) {
         if (rep == 1L) {
           peak_s <- if (length(baseline_peaks_mb)) {
@@ -1268,12 +1695,14 @@
           sprintf("  peak_rss: %.1f MB", b_res$peak_mb) else ""
         cat(sprintf("  time: %.3f sec%s\n", b_res$elapsed_sec, peak_s))
       }
-      .persist_reference_output(ref_dir, task_dir, tier)
+      if (rep == 1L) {
+        .persist_reference_output(ref_dir, task_dir, tier)
+      }
       tryCatch(
         .append_one_pv_row(task_dir, name, tier, "baseline", rep,
                            sec = b_res$elapsed_sec, peak_mb = b_res$peak_mb),
-        error = function(e) message("checkpoint baseline write failed: ",
-                                    conditionMessage(e))
+        error = function(e) .stop_pv_write_failed(
+          sprintf("%s tier=%s variant=baseline rep=%d", name, tier, rep), e)
       )
     }
 
@@ -1289,48 +1718,68 @@
       cat(sprintf("  time: %.3f sec%s\n", p_res$elapsed_sec, peak_s))
     }
 
-    file.copy(evaluate_path, file.path(temp_dir, "evaluate.R"), overwrite = TRUE)
+    if (isTRUE(skip_repeat_eval) && rep > 1L && length(per_rep_results) >= 1L && isTRUE(per_rep_all_pass[1L])) {
+      # Deterministic task: rep 1 already passed full concordance; skip
+      # redundant evaluate.R subprocess + reference deserialization on reps 2..N.
+      rep_results <- per_rep_results[[1L]]
+      rep_all_pass <- TRUE
+      if (verbose) cat("  [eval] skipped (deterministic task; rep 1 passed)\n")
+    } else {
+      file.copy(evaluate_path, file.path(temp_dir, "evaluate.R"), overwrite = TRUE)
 
-    # Run evaluate.R with cwd = temp_dir so task scripts that resolve
-    # PIPE_DIR via `basename(getwd()) == "pipeline"` (or fall back to
-    # file.path(getwd(), "pipeline")) see the staged temp_dir layout.
-    # Scripts that use --file= parsing for SCRIPT_DIR are unaffected.
-    # `.run_evaluate` owns its own on.exit frame -- see definition above.
-    out <- .run_evaluate(temp_dir, ref_dir, pipeline_dir)
-    status <- attr(out, "status")
-    if (!is.null(status) && status != 0L) {
-      unlink(temp_dir, recursive = TRUE)
-      stop("evaluate.R exited non-zero:\n", paste(out, collapse = "\n"))
-    }
-
-    metric_pat <- "^([a-zA-Z_][a-zA-Z0-9_]*):\\s*([-+0-9.eE]+)\\s*$"
-    metrics <- list()
-    for (line in out) {
-      m <- regmatches(line, regexec(metric_pat, line))[[1]]
-      if (length(m) == 3L) metrics[[m[2]]] <- as.numeric(m[3])
-    }
-
-    rep_results <- list()
-    rep_all_pass <- TRUE
-    for (t in thresholds) {
-      nm <- t$name
-      if (!nm %in% names(metrics)) {
+      # Run evaluate.R with cwd = temp_dir so task scripts that resolve
+      # PIPE_DIR via `basename(getwd()) == "pipeline"` (or fall back to
+      # file.path(getwd(), "pipeline")) see the staged temp_dir layout.
+      # Scripts that use --file= parsing for SCRIPT_DIR are unaffected.
+      # `.run_evaluate` owns its own on.exit frame -- see definition above.
+      out <- .run_evaluate(temp_dir, eval_ref_dir, pipeline_dir)
+      status <- attr(out, "status")
+      if (!is.null(status) && status != 0L) {
         unlink(temp_dir, recursive = TRUE)
-        stop(sprintf("metric '%s' declared in task.yaml not printed by evaluate.R", nm))
+        stop("evaluate.R exited non-zero:\n", paste(out, collapse = "\n"))
       }
-      val <- metrics[[nm]]
-      th_info <- .effective_threshold(t, tier, intrinsic_noise)
-      th  <- th_info$value
-      op  <- t$comparator
-      pass <- switch(op,
-        gte = val >= th,
-        lte = val <= th,
-        stop(sprintf("unknown comparator '%s' for metric '%s'", op, nm))
-      )
-      if (!pass) rep_all_pass <- FALSE
-      rep_results[[nm]] <- list(value = val, threshold = th,
-                                comparator = op, pass = pass,
-                                threshold_label = th_info$label)
+
+      metric_pat <- "^([a-zA-Z_][a-zA-Z0-9_]*):\\s*([-+0-9.eE]+)\\s*$"
+      metrics <- list()
+      for (line in out) {
+        m <- regmatches(line, regexec(metric_pat, line))[[1]]
+        if (length(m) == 3L) metrics[[m[2]]] <- as.numeric(m[3])
+      }
+
+      rep_results <- list()
+      rep_all_pass <- TRUE
+      for (t in thresholds) {
+        nm <- t$name
+        if (!nm %in% names(metrics)) {
+          unlink(temp_dir, recursive = TRUE)
+          stop(sprintf("metric '%s' declared in task.yaml not printed by evaluate.R", nm))
+        }
+        val <- metrics[[nm]]
+        th_info <- .effective_threshold(t, tier, intrinsic_noise)
+        th  <- th_info$value
+        op  <- t$comparator
+        pass <- switch(op,
+          gte = val >= th,
+          lte = val <= th,
+          stop(sprintf("unknown comparator '%s' for metric '%s'", op, nm))
+        )
+        if (!pass) rep_all_pass <- FALSE
+        rep_results[[nm]] <- list(value = val, threshold = th,
+                                  comparator = op, pass = pass,
+                                  threshold_label = th_info$label)
+      }
+    }
+    cpu_metric <- .one_thread_cpu_metric(p_res$elapsed_sec, p_res$cpu_sec,
+                                         .resolve_baseline_threads(task_dir))
+    if (!is.null(cpu_metric)) {
+      rep_results[["cpu_per_wall_1t"]] <- cpu_metric
+      if (!cpu_metric$pass) {
+        rep_all_pass <- FALSE
+        message(sprintf(
+          "autozyme: %s tier=%s rep=%d used %.2f CPU seconds per wall second at a budget of 1 thread (limit %.1f)",
+          name, tier, rep, cpu_metric$value, cpu_metric$threshold
+        ))
+      }
     }
     per_rep_results[[rep]] <- rep_results
     per_rep_all_pass[rep] <- rep_all_pass
@@ -1355,6 +1804,8 @@
       ckpt_note <- if (isTRUE(no_baseline_confirm))
         sprintf("cached baseline %s",
                 if (is.null(cached_baseline)) "" else cached_baseline$timestamp)
+      else if (identical(reuse_state, "accepted"))
+        sprintf("reused baseline %s + confirm", cached_baseline$timestamp)
       else ""
       tryCatch(
         .append_one_pv_row(task_dir, name, tier, "patched", rep,
@@ -1364,17 +1815,25 @@
                            rep_pass = rep_all_pass,
                            metrics_json = .metrics_to_json(rep_results),
                            note = ckpt_note),
-        error = function(e) message("checkpoint patched write failed: ",
-                                    conditionMessage(e))
+        error = function(e) .stop_pv_write_failed(
+          sprintf("%s tier=%s variant=patched rep=%d", name, tier, rep), e)
       )
     }
 
     unlink(temp_dir, recursive = TRUE)
 
+    if (isTRUE(fail_fast) && !isTRUE(rep_all_pass)) {
+      if (verbose) cat(sprintf(
+        "  -> fail-fast: concordance failed on tier=%s rep=%d; skipping remaining reps\n",
+        tier, rep
+      ))
+      break
+    }
+
     # Auto-escalation check: after the 2nd rep on a target=2 run, look at the
     # spread of per-rep speedup_x. If >20% disagreement, run one more rep.
     if (identical(rep, 2L) && identical(target, 2L)) {
-      ratios <- if (isTRUE(no_baseline_confirm)) {
+      ratios <- if (isTRUE(no_baseline_confirm) || identical(reuse_state, "accepted")) {
         stats::median(baseline_secs) / patched_secs
       } else {
         baseline_secs / patched_secs
@@ -1416,7 +1875,9 @@
     }
     cat(sprintf("\n--- timing (median of %d rep%s) ---\n",
                 reps_actual, if (reps_actual > 1L) "s" else ""))
-    baseline_label <- if (isTRUE(no_baseline_confirm)) "baseline (cached)" else "baseline"
+    baseline_label <- if (isTRUE(no_baseline_confirm)) "baseline (cached)"
+                      else if (identical(reuse_state, "accepted")) "baseline (reused + confirm)"
+                      else "baseline"
     cat(sprintf("  %s: %.3f sec  (reps: %s)\n", baseline_label, baseline_sec,
                 paste(sprintf("%.2f", baseline_secs), collapse = ", ")))
     cat(sprintf("  patched:  %.3f sec  (reps: %s)\n", patched_sec,
@@ -1459,7 +1920,8 @@
     baseline_peaks_mb = baseline_peaks_mb,
     patched_peaks_mb  = patched_peaks_mb,
     per_rep_pass      = per_rep_all_pass,
-    baseline_cached   = isTRUE(no_baseline_confirm),
+    baseline_cached   = isTRUE(no_baseline_confirm) || identical(reuse_state, "accepted"),
+    baseline_reused   = identical(reuse_state, "accepted"),
     baseline_cache_timestamp = if (is.null(cached_baseline)) "" else cached_baseline$timestamp
   )
 }
@@ -1498,7 +1960,7 @@
 #' @param task_dir Path to the autozyme task directory (must contain
 #'   \code{task.yaml}, \code{evaluate.R}, and the patch's smoke-load data).
 #' @param tiers Character vector of tier names. Default
-#'   \code{c("tiny", "medium", "large", "ood_large", "ood_xlarge")}.
+#'   \code{c("small", "medium", "large", "ood_large", "ood_xlarge")}.
 #' @param reps Number of measurement reps per tier. Each rep spawns two
 #'   fresh Rscript subprocesses (baseline + patched). Timing is the median
 #'   across reps; \code{all_pass} requires every rep to pass thresholds.
@@ -1511,6 +1973,16 @@
 #'   \code{package_verify.tsv} and the saved \code{reference_outputs/<tier>/}
 #'   files, running only patched subprocesses. This skips environmental drift
 #'   detection and requires prior baseline artifacts.
+#' @param reuse_baseline If TRUE, reuse the newest baseline session (>= 2 reps)
+#'   in \code{package_verify.tsv} measured with the same OS, CPU model, thread
+#'   setting and upstream version. Rep 1 runs one fresh baseline in this job:
+#'   within tolerance it is appended to that session as one more rep and the
+#'   patched reps are compared against the whole session; outside tolerance the
+#'   tier falls back to a fresh paired measurement. Without a usable session
+#'   the tier is measured fresh.
+#' @param baseline_tol Minimum relative tolerance for the confirmation rep; the
+#'   effective tolerance is \code{max(baseline_tol, 2 * CV)} of the cached
+#'   session. Default 0.10.
 #' @param verbose If TRUE (default), prints per-tier verbose progress and
 #'   a final summary table.
 #' @return Invisible data frame with one row per tier and columns
@@ -1518,11 +1990,19 @@
 #'   \code{speedup_x}, \code{all_pass}, \code{reps}, \code{note}.
 #' @export
 verify_patch <- function(name, task_dir,
-                         tiers = c("tiny", "medium", "large",
+                         tiers = c("small", "medium", "large",
                                    "ood_large", "ood_xlarge"),
                          reps = 2, verbose = TRUE,
                          no_baseline_confirm = FALSE,
-                         patched_only = FALSE) {
+                         patched_only = FALSE,
+                         baseline_only = FALSE,
+                         fail_fast = TRUE,
+                         skip_repeat_eval = NULL,
+                         reuse_baseline = FALSE,
+                         baseline_tol = 0.10) {
+  if (isTRUE(patched_only) && isTRUE(baseline_only)) {
+    stop("patched_only and baseline_only are mutually exclusive", call. = FALSE)
+  }
   if (!.ensure_registered(name)) {
     stop(sprintf(
       "patch '%s' could not be registered (upstream namespace likely missing)",
@@ -1556,9 +2036,12 @@ verify_patch <- function(name, task_dir,
     stop("task.yaml has no `metrics:` section")
   }
   intrinsic_noise <- if (is.null(task$intrinsic_noise)) list() else task$intrinsic_noise
+  alg_cls <- if (is.null(task$algorithm_class)) "" else tolower(as.character(task$algorithm_class)[1])
+  do_skip_repeat_eval <- if (is.null(skip_repeat_eval)) identical(alg_cls, "deterministic") else isTRUE(skip_repeat_eval)
 
   rows <- vector("list", length(tiers))
   tsv_rows <- vector("list", length(tiers))
+  n_tiers_done <- 0L
   for (i in seq_along(tiers)) {
     tier <- tiers[i]
     ds_label <- .dataset_name_for_tier(task_dir, tier)
@@ -1569,9 +2052,15 @@ verify_patch <- function(name, task_dir,
                        evaluate_path, reps, verbose,
                        intrinsic_noise = intrinsic_noise,
                        no_baseline_confirm = no_baseline_confirm,
-                       patched_only = patched_only),
+                       patched_only = patched_only,
+                       baseline_only = baseline_only,
+                       fail_fast = fail_fast,
+                       skip_repeat_eval = do_skip_repeat_eval,
+                       reuse_baseline = reuse_baseline,
+                       baseline_tol = baseline_tol),
       error = function(e) list(.skip_reason = conditionMessage(e))
     )
+    n_tiers_done <- i
     if (!is.null(res$.skip_reason)) {
       if (verbose) cat(sprintf("  [skip] %s: %s\n", tier, res$.skip_reason))
       rows[[i]] <- data.frame(
@@ -1597,7 +2086,9 @@ verify_patch <- function(name, task_dir,
         note              = res$.skip_reason
       )
     } else {
-      note <- if (isTRUE(res$baseline_cached)) {
+      note <- if (isTRUE(res$baseline_reused)) {
+        sprintf("reused baseline %s + confirm", res$baseline_cache_timestamp)
+      } else if (isTRUE(res$baseline_cached)) {
         sprintf("cached baseline %s", res$baseline_cache_timestamp)
       } else {
         ""
@@ -1626,8 +2117,17 @@ verify_patch <- function(name, task_dir,
         baseline_sec_for_speedup = if (isTRUE(res$baseline_cached)) res$baseline_sec else NULL,
         baseline_peak_mb_for_speedup = if (isTRUE(res$baseline_cached)) res$baseline_peak_mb else NULL
       )
+      if (isTRUE(fail_fast) && identical(res$all_pass, FALSE)) {
+        if (verbose) cat(sprintf(
+          "  -> fail-fast: tier=%s failed concordance; skipping remaining larger tiers\n",
+          tier
+        ))
+        break
+      }
     }
   }
+  rows <- rows[seq_len(n_tiers_done)]
+  tsv_rows <- tsv_rows[seq_len(n_tiers_done)]
   out <- do.call(rbind, rows)
 
   # Per-rep streaming via .append_one_pv_row already persisted success rows
@@ -1640,10 +2140,9 @@ verify_patch <- function(name, task_dir,
   tryCatch(
     if (length(skip_tsv_rows) > 0L)
       .append_package_verify_tsv(task_dir, name, skip_tsv_rows),
-    error = function(e) message(
-      "warning: could not write package_verify.tsv: ",
-      conditionMessage(e)
-    )
+    error = function(e) .stop_pv_write_failed(
+      sprintf("%s skip-sentinel rows for %d tier(s)",
+              name, length(skip_tsv_rows)), e)
   )
 
   if (verbose) {
