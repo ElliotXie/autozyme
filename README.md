@@ -69,6 +69,15 @@ sc.tl.rank_genes_groups(adata, "leiden")
 
 Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 54 available patches (32 R + 22 Python).
 
+### New patches
+
+| Patch | Speeds up | Speedup | Measured against | Activate |
+|---|---|---|---|---|
+| `milor` | miloR `calcNhoodDistance()` | **221–372×** on 1 thread, up to 902× on 8 | miloR 2.9.1 | `autozyme::activate("milor")` |
+| `soupx` | SoupX `autoEstCont()` + `adjustCounts()` | **11–19×** on 1 thread | SoupX 1.6.2 | `autozyme::activate("soupx")` |
+
+Linux (Intel Xeon Gold 6448Y), five single-cell datasets each. miloR distances match upstream within 1.4e-14; SoupX gives the same rho and sparse structure, with corrected counts within 4.6e-13. The same SoupX speedups also ship as the drop-in [fastSoupX](standalone/r/fastSoupX/).
+
 ## Optimizing a new function
 
 AutoZyme can also optimize functions it doesn't ship yet, driven by any coding agent that can run shell commands ([Claude Code](https://claude.ai/code), [Codex](https://chatgpt.com/codex), [Cursor](https://cursor.com), and others). The examples below target Seurat's `FindAllMarkers`; swap in your own function and repo. Run it two ways.
