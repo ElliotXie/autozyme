@@ -2,9 +2,8 @@
 
 **AutoZyme** is an autonomous multi-agent framework that makes scientific software run faster on ordinary CPUs while keeping its results. **AutoZyme-Library** now ships **54 drop-in accelerators** (32 R + 22 Python) across single-cell genomics, phylogenetics, spatial transcriptomics, structural biology, and more, by up to **2,411×**. Install pre-built patches, or run the framework to optimize a function it doesn't ship yet.
 
-<!-- TODO: point docs badge -> docs site once a stable docs URL is chosen (currently placeholder #) -->
 [![Preprint](https://img.shields.io/badge/preprint-bioRxiv-brightgreen)](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1)
-[![Docs](https://img.shields.io/badge/docs-available-brightgreen)](#)
+[![Docs](https://img.shields.io/badge/docs-autozyme.com-brightgreen)](https://autozyme.com/docs/)
 [![Website](https://img.shields.io/badge/website-autozyme.com-1f6feb)](https://www.autozyme.com)
 [![Datasets](https://img.shields.io/badge/datasets-HuggingFace-ffce1c?logo=huggingface&logoColor=white)](https://huggingface.co/datasets/elliotxie/autozyme-datasets)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -67,7 +66,7 @@ autozyme.activate("phylogenetics")    # ete4, treetime, orthofinder
 sc.tl.rank_genes_groups(adata, "leiden")
 ```
 
-Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 54 available patches (32 R + 22 Python).
+Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 54 available patches (32 R + 22 Python), or browse the [full documentation and patch catalog](https://autozyme.com/docs/users/patch-catalog) at [autozyme.com/docs](https://autozyme.com/docs/).
 
 ### New in v0.3.3
 
