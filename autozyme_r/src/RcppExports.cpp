@@ -297,6 +297,38 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// az_bayesprism_chain
+Rcpp::List az_bayesprism_chain(Rcpp::NumericMatrix phi, Rcpp::IntegerVector counts, double alpha, Rcpp::IntegerVector idx, bool joint);
+RcppExport SEXP _autozyme_az_bayesprism_chain(SEXP phiSEXP, SEXP countsSEXP, SEXP alphaSEXP, SEXP idxSEXP, SEXP jointSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type counts(countsSEXP);
+    Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type idx(idxSEXP);
+    Rcpp::traits::input_parameter< bool >::type joint(jointSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_bayesprism_chain(phi, counts, alpha, idx, joint));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_bayesprism_optimize_psi
+Rcpp::List az_bayesprism_optimize_psi(Rcpp::NumericMatrix phi, Rcpp::NumericMatrix Z_gt, double prior_num, int maxit, double tol, int maxNA, int n_cores);
+RcppExport SEXP _autozyme_az_bayesprism_optimize_psi(SEXP phiSEXP, SEXP Z_gtSEXP, SEXP prior_numSEXP, SEXP maxitSEXP, SEXP tolSEXP, SEXP maxNASEXP, SEXP n_coresSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type Z_gt(Z_gtSEXP);
+    Rcpp::traits::input_parameter< double >::type prior_num(prior_numSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type maxNA(maxNASEXP);
+    Rcpp::traits::input_parameter< int >::type n_cores(n_coresSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_bayesprism_optimize_psi(phi, Z_gt, prior_num, maxit, tol, maxNA, n_cores));
+    return rcpp_result_gen;
+END_RCPP
+}
 // fast_iterate_t_impl
 List fast_iterate_t_impl(const arma::mat& Y, const List& df_j, int nrep, int thin, int n, int d, double gamma, int q, const arma::uvec& init, const NumericVector& mu0, const arma::mat& lambda0, double alpha, double beta);
 RcppExport SEXP _autozyme_fast_iterate_t_impl(SEXP YSEXP, SEXP df_jSEXP, SEXP nrepSEXP, SEXP thinSEXP, SEXP nSEXP, SEXP dSEXP, SEXP gammaSEXP, SEXP qSEXP, SEXP initSEXP, SEXP mu0SEXP, SEXP lambda0SEXP, SEXP alphaSEXP, SEXP betaSEXP) {
@@ -2275,6 +2307,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_batchelor_fast_find_mutual_nn_cpp", (DL_FUNC) &_autozyme_az_batchelor_fast_find_mutual_nn_cpp, 5},
     {"_autozyme_az_batchelor_fast_tricube_correction_cpp", (DL_FUNC) &_autozyme_az_batchelor_fast_tricube_correction_cpp, 6},
     {"_autozyme_az_bayesprism_step", (DL_FUNC) &_autozyme_az_bayesprism_step, 4},
+    {"_autozyme_az_bayesprism_chain", (DL_FUNC) &_autozyme_az_bayesprism_chain, 5},
+    {"_autozyme_az_bayesprism_optimize_psi", (DL_FUNC) &_autozyme_az_bayesprism_optimize_psi, 7},
     {"_autozyme_fast_iterate_t_impl", (DL_FUNC) &_autozyme_fast_iterate_t_impl, 13},
     {"_autozyme_az_biogeobears_calc_loglike_sp", (DL_FUNC) &_autozyme_az_biogeobears_calc_loglike_sp, 22},
     {"_autozyme_az_biogeobears_fill_qmat", (DL_FUNC) &_autozyme_az_biogeobears_fill_qmat, 10},

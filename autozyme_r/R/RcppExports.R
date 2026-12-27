@@ -73,6 +73,14 @@ az_bayesprism_step <- function(phi, counts, theta, keep) {
     .Call(`_autozyme_az_bayesprism_step`, phi, counts, theta, keep)
 }
 
+az_bayesprism_chain <- function(phi, counts, alpha, idx, joint) {
+    .Call(`_autozyme_az_bayesprism_chain`, phi, counts, alpha, idx, joint)
+}
+
+az_bayesprism_optimize_psi <- function(phi, Z_gt, prior_num, maxit, tol, maxNA, n_cores) {
+    .Call(`_autozyme_az_bayesprism_optimize_psi`, phi, Z_gt, prior_num, maxit, tol, maxNA, n_cores)
+}
+
 fast_iterate_t_impl <- function(Y, df_j, nrep, thin, n, d, gamma, q, init, mu0, lambda0, alpha, beta) {
     .Call(`_autozyme_fast_iterate_t_impl`, Y, df_j, nrep, thin, n, d, gamma, q, init, mu0, lambda0, alpha, beta)
 }
