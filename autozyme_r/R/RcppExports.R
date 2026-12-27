@@ -573,3 +573,7 @@ accelerate_crossprod <- function(X) {
     .Call(`_autozyme_accelerate_crossprod`, X)
 }
 
+az_zinb_optimize <- function(spec, workers) {
+    .Call(`_autozyme_az_zinb_optimize`, spec, workers)
+}
+

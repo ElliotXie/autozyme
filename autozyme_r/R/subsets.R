@@ -66,6 +66,7 @@
   soupx           = "SoupX",
   tradeseq        = "tradeSeq",
   vegan           = "vegan",
-  wgcna           = "WGCNA"
+  wgcna           = "WGCNA",
+  zinbwave        = "zinbwave"
 )
 # AUTOZYME-GENERATED-UPSTREAMS-END

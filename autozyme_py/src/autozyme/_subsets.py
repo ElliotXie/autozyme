@@ -53,6 +53,7 @@ UPSTREAMS: dict[str, list[str]] = {
     "ete4": ["ete4"],
     "fipy": ["fipy"],
     "harmonypy": ["harmonypy"],
+    "liana": ["liana"],
     "lifelines": ["lifelines", "numba"],
     "mdanalysis_rmsd": ["MDAnalysis"],
     "obspy": ["obspy"],

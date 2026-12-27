@@ -2244,6 +2244,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// az_zinb_optimize
+Rcpp::NumericVector az_zinb_optimize(Rcpp::List spec, int workers);
+RcppExport SEXP _autozyme_az_zinb_optimize(SEXP specSEXP, SEXP workersSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type spec(specSEXP);
+    Rcpp::traits::input_parameter< int >::type workers(workersSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_zinb_optimize(spec, workers));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_ace_probe_symbols", (DL_FUNC) &_autozyme_az_ace_probe_symbols, 2},
@@ -2389,6 +2400,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_nb_ls_cpp", (DL_FUNC) &_autozyme_nb_ls_cpp, 4},
     {"_autozyme_ucell_fast_scores_dgC", (DL_FUNC) &_autozyme_ucell_fast_scores_dgC, 9},
     {"_autozyme_accelerate_crossprod", (DL_FUNC) &_autozyme_accelerate_crossprod, 1},
+    {"_autozyme_az_zinb_optimize", (DL_FUNC) &_autozyme_az_zinb_optimize, 2},
     {NULL, NULL, 0}
 };
 
