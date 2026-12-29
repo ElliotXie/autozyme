@@ -53,11 +53,9 @@ targets:
     contract: gated default scale/center path
 
   FindNeighbors.Seurat:
-    status: active
-    contract: exact float32 Euclidean kNN on the supported PCA/dims path; not bitwise-identical to Seurat Annoy
-    evidence:
-      - tests/testthat/test-contract-FindNeighbors.R
-      - lib_scblas/e2e/find_neighbors/out_seurat_findneighbors_shared_full_thread_sweep.tsv
+    status: disabled
+    reason: temporarily disabled in autozyme_r/inst/patches/seurat/patch.R; calls use stock Seurat::FindNeighbors
+    contract: historical benchmark only (inactive in v0.3.4)
 
   FindAllMarkers:
     status: active
@@ -104,10 +102,9 @@ targets:
     contract: gated default v2 SCT path
 
   RunUMAP.Seurat:
-    status: active_when_uwot_available
-    contract: registered by the Seurat aggregate patch when uwot is installed; unsupported parameters fall back
-    evidence:
-      - tests/testthat/test-seurat-parameter-policy.R
+    status: disabled
+    reason: temporarily disabled in autozyme_r/inst/patches/seurat/patch.R; calls use stock Seurat::RunUMAP
+    contract: inactive in v0.3.4
 
 retired_targets:
   RunUMAP.default:

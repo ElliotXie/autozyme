@@ -358,8 +358,8 @@ def _run_leiden_in_fork(g, n_nodes, random_state, clustering_args):
 def fast_leiden(
     adata, resolution=1.0, *, key_added="leiden", adjacency=None,
     use_weights=True, n_iterations=-1, random_state=0,
-    neighbors_key=None, obsp=None, flavor="igraph",
-    directed=False, copy=False, restrict_to=None,
+    neighbors_key=None, obsp=None, flavor=None,
+    directed=None, copy=False, restrict_to=None,
     partition_type=None, zyme=True, **clustering_args,
 ):
     if not zyme:
@@ -377,15 +377,13 @@ def fast_leiden(
 
     adata_out = adata.copy() if copy else adata
 
-    # Honor `flavor` exactly like baseline scanpy does. The igraph C
-    # implementation and the leidenalg Python library are different
-    # algorithms that produce noticeably different partitions on complex
-    # graphs (ARI ~0.82 between the two on a 117k-cell / 41-cluster atlas).
-    # n_iterations > 2 would be silently capped to 2 below; upstream igraph runs
-    # the requested count, so defer to it rather than under-converge. n_iterations
-    # < 0 (the "auto" default) and <= 2 stay on the fast path unchanged.
-    if (flavor == "leidenalg" or restrict_to is not None
-            or partition_type is not None or directed or n_iterations > 2):
+    # Honor `flavor` and `n_iterations` exactly like baseline scanpy does.
+    # In scanpy 1.11, omitting `flavor` defaults to "leidenalg" (not "igraph"),
+    # and `n_iterations=-1` runs to convergence rather than capping at 2.
+    # Only accelerate explicit `flavor="igraph"` with `n_iterations` in {1, 2}.
+    if (flavor != "igraph" or restrict_to is not None
+            or partition_type is not None or bool(directed)
+            or n_iterations < 0 or n_iterations > 2):
         return _orig_leiden()(
             adata, resolution=resolution, key_added=key_added,
             adjacency=adjacency, use_weights=use_weights,

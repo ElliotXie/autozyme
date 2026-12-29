@@ -5,8 +5,8 @@
 # as they are, apart from the package name and the removed gc() calls in run().
 # Note: in fastinfercnv's default configuration, BayesNet MCMC uses accelerated
 # defaults (3 chains x 20 draws instead of 6 x 1,000) and flat ordering in
-# analysis_mode="samples". Set options(fastinfercnv.fast_mcmc = FALSE) and
-# options(fastinfercnv.fast_hclust = FALSE) for the full upstream sampler and
+# analysis_mode="samples". Set options(fastinfercnv.mcmc = "full") and
+# options(fastinfercnv.subclusters = "exact") for the full upstream sampler and
 # Ward clustering (see README.md for full comparisons).
 #
 # C++ kernels are in src/fastinfercnv.cpp.
@@ -403,7 +403,7 @@ Viterbi.dthmm.adj <- function(object, ...) {
 }
 
 # ---------------------------------------------------------------------------
-# Bayesian network post-processing (the sampler itself is unchanged)
+# Bayesian network post-processing (see fastinfercnv.mcmc option below)
 # ---------------------------------------------------------------------------
 
 cell_prob <- function(combined_samples, obj) {

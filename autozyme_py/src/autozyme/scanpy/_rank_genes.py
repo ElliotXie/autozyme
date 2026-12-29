@@ -407,7 +407,7 @@ if HAS_NUMBA:
 
 def _fast_rank_genes_groups(
     adata, groupby, *, groups="all", reference="rest",
-    n_genes=None, method="wilcoxon", corr_method="benjamini-hochberg",
+    n_genes=None, method=None, corr_method="benjamini-hochberg",
     tie_correct=False, pts=False, key_added="rank_genes_groups",
     copy=False, use_raw=None, layer=None, rankby_abs=False,
     mask_var=None, zyme=True, **kwds,

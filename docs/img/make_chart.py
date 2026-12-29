@@ -31,25 +31,25 @@ LEFT_ROWS = [
     ("GSVA Gaussian", "GSVA 2.7.28", 876.1, "Community (v0.3.4)"),
     ("GraphST train", "GraphST 1.1.1", 36.3, "Community (v0.3.4)"),
     # Phylogenetics (v0.3.3, 11)
-    ("picante ses.pd", "picante 1.8.4", 1615.8, "Phylogenetics (v0.3.3)"),
-    ("phytools make.simmap", "phytools 2.5.2", 357.8, "Phylogenetics (v0.3.3)"),
-    ("caper pgls", "caper 1.0.4", 353.4, "Phylogenetics (v0.3.3)"),
+    ("picante ses.pd", "picante 1.8.4", 1620.5, "Phylogenetics (v0.3.3)"),
+    ("phytools make.simmap", "phytools 2.5.2", 357.3, "Phylogenetics (v0.3.3)"),
+    ("caper pgls", "caper 1.0.4", 353.7, "Phylogenetics (v0.3.3)"),
     ("geiger fitContinuous", "geiger 2.0.12", 115.5, "Phylogenetics (v0.3.3)"),
-    ("ape ace", "ape 5.8.1", 89.4, "Phylogenetics (v0.3.3)"),
+    ("ape ace", "ape 5.8.1", 89.6, "Phylogenetics (v0.3.3)"),
     ("BioGeoBEARS", "BioGeoBEARS 1.1.4", 46.7, "Phylogenetics (v0.3.3)"),
     ("RPANDA fit_env", "RPANDA 2.5", 32.8, "Phylogenetics (v0.3.3)"),
     ("corHMM", "corHMM 2.10.5", 28.6, "Phylogenetics (v0.3.3)"),
-    ("TreeTime run", "treetime 0.12.1", 19.6, "Phylogenetics (v0.3.3)"),
+    ("TreeTime run", "treetime 0.12.1", 19.2, "Phylogenetics (v0.3.3)"),
     ("ETE4 tree tools", "ete4 4.4.0", 16.3, "Phylogenetics (v0.3.3)"),
     ("OrthoFinder orthologs", "orthofinder 3.2", 10.4, "Phylogenetics (v0.3.3)"),
 ]
 
 # Top-right panel: Single-cell (v0.3.3, 9 rows, all Linux 1T, 5 real datasets)
 SC_V033_ROWS = [
-    ("AUCell AUCell_run", "AUCell 1.28.0", 198.1, "Single-cell (v0.3.3)"),
+    ("AUCell AUCell_run", "AUCell 1.28.0", 198.9, "Single-cell (v0.3.3)"),
     ("destiny DiffusionMap", "destiny 3.27.0", 57.7, "Single-cell (v0.3.3)"),
-    ("liana rank_aggregate", "liana 2.1.2", 21.7, "Single-cell (v0.3.3)"),
-    ("BayesPrism run.prism", "BayesPrism 2.2.3", 19.5, "Single-cell (v0.3.3)"),
+    ("liana rank_aggregate", "liana 2.1.2", 21.6, "Single-cell (v0.3.3)"),
+    ("BayesPrism run.prism", "BayesPrism 2.2.3", 19.4, "Single-cell (v0.3.3)"),
     ("batchelor fastMNN", "batchelor 1.26.0", 9.8, "Single-cell (v0.3.3)"),
     ("zinbwave zinbFit", "zinbwave 1.28.0", 9.3, "Single-cell (v0.3.3)"),
     ("pertpy edistance", "pertpy 1.4.0", 7.4, "Single-cell (v0.3.3)"),
