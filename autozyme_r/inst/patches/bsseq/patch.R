@@ -271,7 +271,6 @@ if (requireNamespace("bsseq", quietly = TRUE)) {
         is_serial <- identical(bp_cls, "SerialParam")
         single_machine <- is_serial ||
           identical(bp_cls, "MulticoreParam") ||
-          identical(bp_cls, "SnowParam") ||
           isTRUE(tryCatch(.az_bs_ns$.isSingleMachineBackend(BPPARAM), error = function(e) FALSE))
         if (!single_machine) {
           return(.az_bs_orig(

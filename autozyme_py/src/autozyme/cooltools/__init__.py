@@ -1806,9 +1806,15 @@ def _find_boundaries_fast(
     # Index vs RangeIndex behavior: pandas >= 3 preserves/reconstructs a RangeIndex
     # when region names are lexicographically sorted and starts are sorted within each
     # region; pandas 2.x always returns a concrete Index.
-    regions_sorted = all(
-        run_names[k] <= run_names[k + 1] for k in range(len(run_names) - 1)
-    )
+    if _pd_major >= 3:
+        try:
+            regions_sorted = all(
+                run_names[k] <= run_names[k + 1] for k in range(len(run_names) - 1)
+            )
+        except TypeError:
+            regions_sorted = False
+    else:
+        regions_sorted = False
     is_groupby_sorted = (_pd_major >= 3) and regions_sorted and all_starts_sorted
     idx = out.index
     if is_groupby_sorted:

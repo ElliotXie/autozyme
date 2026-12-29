@@ -1327,6 +1327,28 @@ def _balance(
             clr, n_bins=n_bins, nnz=nnz, use_lock=use_lock, need_mids=need_mids
         )
 
+    if count.dtype.kind == "f" and not bool(np.isfinite(count).all()):
+        return _original(
+            clr,
+            cis_only=cis_only,
+            trans_only=trans_only,
+            ignore_diags=ignore_diags,
+            ignore_dist=ignore_dist,
+            mad_max=mad_max,
+            min_nnz=min_nnz,
+            min_count=min_count,
+            blacklist=blacklist,
+            rescale_marginals=rescale_marginals,
+            x0=x0,
+            tol=tol,
+            max_iters=max_iters,
+            chunksize=chunksize,
+            map=map,
+            use_lock=use_lock,
+            store=store,
+            store_name=store_name,
+        )
+
     chrom_of_bin = np.repeat(
         np.arange(len(chrom_offsets) - 1, dtype=np.int32),
         np.diff(chrom_offsets),

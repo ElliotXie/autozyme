@@ -1124,7 +1124,19 @@ static void prep_range_rows(const double* __restrict__ M,
       }
 
       for (int r = 0; r < rb; ++r) {
-        const double ss = tile_ss[r];
+        double ss = tile_ss[r];
+        const double m_r = tile_mean[r];
+        if (__builtin_expect(ss > 0.0 && ss <= 1e-26 * (m_r * m_r) * static_cast<double>(nc), 0)) {
+          const double v0 = M[static_cast<size_t>(r0 + r)];
+          bool all_eq = true;
+          for (int g = 1; g < nc; ++g) {
+            if (M[static_cast<size_t>(g) * stride + static_cast<size_t>(r0 + r)] != v0) {
+              all_eq = false;
+              break;
+            }
+          }
+          if (all_eq) ss = 0.0;
+        }
         row_vars[r0 + r] = ss * inv_nc_m1;
         if (any_act) {
           const int lp = row_to_local[rel0 + r];
@@ -3286,9 +3298,8 @@ SEXP az_archr_find_overlaps(const Rcpp::List& args) {
     if (plv < 1 || plv > n_plev) continue;
     const int64_t st = static_cast<int64_t>(ps_p[i]);
     const int64_t w = static_cast<int64_t>(pw_p[i]);
-    // Exact Bioconductor GenomicRanges::resize(x, width = 1, fix = "center"):
-    // +/*: start + (width - 1) %/% 2; -: start + width %/% 2
-    const int64_t mid = p_is_minus[static_cast<size_t>(i)] ? (st + (w / 2)) : (st + ((w - 1) / 2));
+    // Exact Bioconductor GenomicRanges::resize(x, width = 1, fix = "center") for all strands (+, -, *)
+    const int64_t mid = st + ((w - 1) / 2);
     chr_peaks[static_cast<size_t>(plv)].push_back({mid, i + 1});
   }
   for (int plv = 1; plv <= n_plev; ++plv) {

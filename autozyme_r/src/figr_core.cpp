@@ -985,22 +985,24 @@ static inline uint32_t count_gc_2bit(const uint8_t* dna, uint32_t s, uint32_t e)
     gc += (dna[s >> 2] >> (6u - 2u * (s & 3u))) & 1u;
     ++s;
   }
-  uint32_t bi = s >> 2;
-  const uint32_t be = e >> 2;
-  while (bi + 8u <= be) {
-    uint64_t w;
-    std::memcpy(&w, dna + bi, 8);
-    gc += popcount_u64(w & 0x5555555555555555ULL);
-    bi += 8u;
-  }
-  while (bi < be) {
-    gc += popcount_u8_gc(dna[bi]);
-    ++bi;
-  }
-  s = be << 2;
-  while (s < e) {
-    gc += (dna[s >> 2] >> (6u - 2u * (s & 3u))) & 1u;
-    ++s;
+  if (s < e) {
+    uint32_t bi = s >> 2;
+    const uint32_t be = e >> 2;
+    while (bi + 8u <= be) {
+      uint64_t w;
+      std::memcpy(&w, dna + bi, 8);
+      gc += popcount_u64(w & 0x5555555555555555ULL);
+      bi += 8u;
+    }
+    while (bi < be) {
+      gc += popcount_u8_gc(dna[bi]);
+      ++bi;
+    }
+    s = be << 2;
+    while (s < e) {
+      gc += (dna[s >> 2] >> (6u - 2u * (s & 3u))) & 1u;
+      ++s;
+    }
   }
   return gc;
 }
@@ -2004,13 +2006,20 @@ static SEXP az_figr_atac_stats(Rcpp::List args) {
         if (cm == 0.0) zero_cm = 1;
       }
     }
+    std::vector<int> active_t;
+    active_t.reserve(eff_t);
+    for (int t = 0; t < eff_t; ++t) {
+      if (!tls_rs[t].empty()) active_t.push_back(t);
+    }
+    const int n_active_t = static_cast<int>(active_t.size());
     #ifdef _OPENMP
     #pragma omp parallel for num_threads(eff_t) schedule(static)
     #endif
     for (int r = 0; r < n_peaks; ++r) {
       double s = 0.0;
       int nn = 0;
-      for (int t = 0; t < eff_t; ++t) {
+      for (int ai = 0; ai < n_active_t; ++ai) {
+        const int t = active_t[ai];
         s += tls_rs[t][r];
         nn += tls_rn[t][r];
       }
@@ -2156,8 +2165,8 @@ static SEXP az_figr_find_overlaps(Rcpp::List args) {
         const uint8_t st = p_strand[p];
         const int64_t s1 = static_cast<int64_t>(ps[p]);
         const int64_t w1 = static_cast<int64_t>(pw[p]);
-        // Exact IRanges::resize(width = 1, fix = "center")
-        const int64_t summit = (st == 2) ? (s1 + (w1 / 2)) : (s1 + ((w1 - 1) / 2));
+        // Exact IRanges::resize(width = 1, fix = "center") for all strands (+, -, *)
+        const int64_t summit = s1 + ((w1 - 1) / 2);
         vec.push_back({summit, p + 1, st});
       }
     }

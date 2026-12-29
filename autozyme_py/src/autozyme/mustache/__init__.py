@@ -400,7 +400,7 @@ def _init_numba_kernels() -> bool:
                 mean = 0.0
             sum_sq_diff = 0.0
             for j in range(m):
-                diff = (ud[j] - 0.001) - mean
+                diff = v_arr[idx_d[j]] - mean
                 sum_sq_diff += diff * diff
             std2 = sum_sq_diff / m
             if math.isnan(std2):
@@ -2638,7 +2638,7 @@ def _fast_mustache(
     pt,
 ):
     n_rows, n_cols = c.shape
-    if pt >= 1.0 or n_rows != n_cols:
+    if pt >= 1.0 or n_rows != n_cols or c.dtype != np.float64:
         return _ORIG_MUSTACHE(
             c, chromosome, chromosome2, res, pval_weights,
             start, end, mask_size, distance_in_px, octave_values, st, pt,

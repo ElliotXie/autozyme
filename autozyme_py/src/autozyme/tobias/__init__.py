@@ -158,6 +158,10 @@ def _init_numba_kernels() -> bool:
                 os.environ.pop("AUTOZYME_TOBIAS_NO_CACHE", None)
             sys.modules.pop("autozyme.tobias._kernels", None)
             mod = importlib.import_module("autozyme.tobias._kernels")
+            if not hasattr(mod._tobias_footprint_kernel, "signatures"):
+                _NB_KERNEL = None
+                _NB_PAR_KERNEL = None
+                return False
             _NB_KERNEL = mod._tobias_footprint_kernel
             _NB_PAR_KERNEL = mod._tobias_footprint_parallel
             # Warm ONLY serial kernel at activation; never execute parallel=True

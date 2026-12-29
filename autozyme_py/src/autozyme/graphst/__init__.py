@@ -482,13 +482,18 @@ def _fast_train(self):
     device = getattr(self, "device", None)
     if isinstance(device, str):
         device = torch.device(device)
+    epochs_raw = getattr(self, "epochs", 0)
+    lr_raw = float(getattr(self, "learning_rate", 0.0))
+    wd_raw = float(getattr(self, "weight_decay", 0.0))
     if (
         getattr(self, "datatype", "10X") in ("Stereo", "Slide")
         or device is None
         or device.type != "cpu"
-        or int(getattr(self, "epochs", 0)) <= 0
-        or float(getattr(self, "learning_rate", 0.0)) < 0.0
-        or float(getattr(self, "weight_decay", 0.0)) < 0.0
+        or isinstance(epochs_raw, bool)
+        or not isinstance(epochs_raw, (int, np.integer))
+        or int(epochs_raw) <= 0
+        or not (math.isfinite(lr_raw) and lr_raw >= 0.0)
+        or not (math.isfinite(wd_raw) and wd_raw >= 0.0)
         or _gst_mod.Encoder is not _ORIG_ENCODER
     ):
         return _ORIG_TRAIN(self)
@@ -502,12 +507,13 @@ def _fast_train(self):
         or A_dense is None
         or gn is None
         or lbl is None
+        or X_raw.layout != torch.strided
         or X_raw.ndim != 2
         or X_raw.dtype != torch.float32
-        or A_dense.is_sparse
+        or A_dense.layout != torch.strided
         or A_dense.ndim != 2
         or A_dense.dtype != torch.float32
-        or gn.is_sparse
+        or gn.layout != torch.strided
         or gn.ndim != 2
         or gn.dtype != torch.float32
     ):
@@ -540,6 +546,8 @@ def _fast_train(self):
 
     # Optional explicit opt-in fast approximate path (OFF by default)
     if get_approx_mode():
+        if not (bool(torch.isfinite(gn).all()) and bool((gn.sum(dim=1) > 0).all())):
+            return _ORIG_TRAIN(self)
         lr_req = float(self.learning_rate)
         approx_reason = None
         if bool(getattr(self, "deconvolution", False)):

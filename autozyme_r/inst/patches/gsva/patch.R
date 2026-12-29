@@ -90,8 +90,8 @@ if (requireNamespace("GSVA", quietly = TRUE) &&
       vals_k <- vals_o
     }
 
-    min_sz <- max(1L, as.integer(param@minSize))
-    max_sz <- param@maxSize
+    min_sz <- max(1L, as.integer(ceiling(param@minSize)))
+    max_sz <- as.numeric(param@maxSize)
     counts <- tabulate(grp_k, nbins = length(gs))
     keep_sets <- which(counts >= min_sz & counts <= max_sz)
     if (length(keep_sets) == 0L) return(NULL)
