@@ -46,20 +46,8 @@ cooler = ["numba"]
 cooltools = ["numba"]
 mustache = ["numba", "threadpoolctl>=3.5"]
 tobias = ["numba"]
-pycistopic = ["numba"]
-# sccoda 0.1.9 binds a TensorFlow/TFP HMC kernel and is fragile to its own
-# transitive stack: arviz 1.x dropped `arviz.data` (which sccoda 0.1.9 imports),
-# and the patch runs TF's legacy-Keras path (TF_USE_LEGACY_KERAS=1), so tf-keras
-# must be present. This extra provisions the import-validated freeze.
-# Platform caveat: the HMC sampler is validated on Linux. On macOS arm64 the
-# TensorFlow/XLA HMC step can hang; prefer Linux or a conda-forge TensorFlow
-# build there. See src/autozyme/sccoda/SCOPE.md for the full scope.
-sccoda = [
-    "sccoda==0.1.9",
-    "arviz==0.23.4",
-    "tf-keras",
-    "tensorflow-probability",
-]
+pycistopic = ["numba", "threadpoolctl>=3.5"]
+epigenomics = ["numba", "threadpoolctl>=3.5"]
 
 [project.urls]
 Homepage = "https://autozyme.com"
@@ -80,35 +68,34 @@ where = ["src"]
 # allowed — see setuptools/_distutils issue). Keep in sync with the per-
 # patch dirs under src/autozyme/. New patch added? Append it here.
 autozyme = ["scanpy_*/speedups_finalized.tsv"]
-"autozyme.astropy_boxleastsquares" = ["speedups_finalized.tsv"]
-"autozyme.cell2location"          = ["speedups_finalized.tsv"]
-"autozyme.cellphonedb"            = ["speedups_finalized.tsv"]
-"autozyme.cooler"                 = ["speedups_finalized.tsv"]
-"autozyme.cooltools"              = ["speedups_finalized.tsv"]
-"autozyme.dipy"                   = ["speedups_finalized.tsv"]
+"autozyme.astropy_boxleastsquares" = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.cell2location"          = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.cellphonedb"            = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.cooler"                 = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.cooltools"              = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.dipy"                   = ["SCOPE.md", "speedups_finalized.tsv"]
 "autozyme.ete4"                   = ["*.c", "*.h", "speedups_finalized.tsv"]
-"autozyme.fipy"                   = ["speedups_finalized.tsv"]
-"autozyme.graphst"                = ["speedups_finalized.tsv"]
+"autozyme.fipy"                   = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.graphst"                = ["SCOPE.md", "speedups_finalized.tsv"]
 "autozyme.harmonypy"              = ["_harmony_fast.cpp", "speedups_finalized.tsv"]
 "autozyme.liana"                  = ["speedups_finalized.tsv"]
-"autozyme.lifelines"              = ["speedups_finalized.tsv"]
-"autozyme.mdanalysis_rmsd"        = ["speedups_finalized.tsv"]
-"autozyme.mustache"               = ["speedups_finalized.tsv"]
-"autozyme.obspy"                  = ["speedups_finalized.tsv"]
+"autozyme.lifelines"              = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.mdanalysis_rmsd"        = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.mustache"               = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.obspy"                  = ["SCOPE.md", "speedups_finalized.tsv"]
 "autozyme.orthofinder"            = ["*.c", "speedups_finalized.tsv"]
 "autozyme.palantir"               = ["_palantir_fast.c", "speedups_finalized.tsv"]
 "autozyme.pertpy"                 = ["speedups_finalized.tsv"]
-"autozyme.prody"                  = ["speedups_finalized.tsv"]
-"autozyme.pycistopic"             = ["speedups_finalized.tsv"]
-"autozyme.sarsen"                 = ["speedups_finalized.tsv"]
-"autozyme.sccoda"                 = ["speedups_finalized.tsv"]
-"autozyme.scvelo"                 = ["speedups_finalized.tsv"]
-"autozyme.squidpy_cooccurrence"   = ["speedups_finalized.tsv"]
-"autozyme.statsmodels"            = ["speedups_finalized.tsv"]
-"autozyme.tobias"                 = ["speedups_finalized.tsv"]
+"autozyme.prody"                  = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.pycistopic"             = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.sarsen"                 = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.scvelo"                 = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.squidpy_cooccurrence"   = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.statsmodels"            = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.tobias"                 = ["SCOPE.md", "speedups_finalized.tsv"]
 "autozyme.treetime"               = ["speedups_finalized.tsv"]
-"autozyme.xclim"                  = ["speedups_finalized.tsv"]
-"autozyme.scanpy"                 = ["manifest.yml"]
+"autozyme.xclim"                  = ["SCOPE.md", "speedups_finalized.tsv"]
+"autozyme.scanpy"                 = ["SCOPE.md", "manifest.yml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

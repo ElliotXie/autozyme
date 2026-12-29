@@ -143,7 +143,8 @@ def _prepare() -> bool:
         except Exception:
             pass
     if not _native_disabled():
-        _ensure_kernels()
+        if not _ensure_kernels():
+            return False
     return True
 
 

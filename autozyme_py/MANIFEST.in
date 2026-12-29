@@ -1,1 +1,2 @@
 recursive-include src/autozyme/_native_scanpy_src *.c *.h
+recursive-include src/autozyme SCOPE.md

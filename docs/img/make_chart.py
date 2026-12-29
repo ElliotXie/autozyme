@@ -1,11 +1,12 @@
 """README speedup chart (light & dark SVG):
 Left column       — Epigenomics (v0.3.4, 10), Community requests (v0.3.4, 2), and
-                    Phylogenetics (v0.3.3, 11): all 23 packages on Linux Intel Xeon
-                    Gold 6448Y, 1 CPU thread, median across paired runs from
-                    speedups_finalized.tsv (each verified on 5 real datasets).
-Top-right panel   — Single-cell (v0.3.3, 9 packages): Linux 1 CPU thread, 5 real datasets.
+                    Phylogenetics (v0.3.3, 11): all 23 packages on Linux (Intel Xeon
+                    Gold 6448Y; AMD EPYC 9754 for phytools 1T), 1 CPU thread, peak
+                    dataset median across 5 real-data workloads from speedups_finalized.tsv.
+Top-right panel   — Single-cell (v0.3.3, 9 packages): Linux 1 CPU thread, peak dataset
+                    median across 5 real-data workloads.
 Bottom-right panel— Core library from the preprint (Figure 2, 19 rows): Windows 11,
-                    Ryzen 9 7950X, 4 threads, median of 3 runs.
+                    Ryzen 9 7950X, 4 threads (* = 1 thread), median across paired runs.
 """
 import os
 import matplotlib
@@ -51,7 +52,7 @@ SC_V033_ROWS = [
     ("BayesPrism run.prism", "BayesPrism 2.2.3", 19.5, "Single-cell (v0.3.3)"),
     ("batchelor fastMNN", "batchelor 1.26.0", 9.8, "Single-cell (v0.3.3)"),
     ("zinbwave zinbFit", "zinbwave 1.28.0", 9.3, "Single-cell (v0.3.3)"),
-    ("pertpy edistance", "pertpy 1.4.0", 7.3, "Single-cell (v0.3.3)"),
+    ("pertpy edistance", "pertpy 1.4.0", 7.4, "Single-cell (v0.3.3)"),
     ("Palantir run_palantir", "palantir 1.4.6", 4.1, "Single-cell (v0.3.3)"),
     ("harmonypy run_harmony", "harmonypy 2.1.0", 3.3, "Single-cell (v0.3.3)"),
 ]
@@ -68,14 +69,14 @@ CORE_ROWS = [
     ("highly_variable_genes (v3)", "scanpy 1.11.5", "1.13.1", 8.5, "Scanpy", True),
     ("scale", "scanpy 1.11.5", "1.13.1", 5.1, "Scanpy", True),
     ("NicheNet ligand activity", "nichenetr 2.2.1.1", "2.2.1.1", 579.5, "Other tools", False),
-    ("UCell scoring", "UCell 2.17.0", "2.19.0", 458.9, "Other tools", False),
-    ("vegan adonis2", "vegan 2.8-0", "2.8-0", 175.5, "Other tools", False),
-    ("ProDy ANM", "ProDy 2.6.1", "2.6.1", 81.6, "Other tools", False),
-    ("inferCNV HMM", "infercnv 1.24.0", "1.30.0", 56.9, "Other tools", False),
+    ("UCell scoring*", "UCell 2.17.0", "2.19.0", 458.9, "Other tools", False),
+    ("vegan adonis2*", "vegan 2.8-0", "2.8-0", 175.5, "Other tools", False),
+    ("ProDy ANM*", "ProDy 2.6.1", "2.6.1", 81.6, "Other tools", False),
+    ("inferCNV HMM*", "infercnv 1.24.0", "1.30.0", 56.9, "Other tools", False),
     ("WGCNA network", "WGCNA 1.74", "1.74", 48.1, "Other tools", False),
     ("clusterProfiler", "clusterProfiler 4.16", "4.22.1", 24.0, "Other tools", False),
     ("maftools", "maftools 2.24.0", "2.30.0", 21.4, "Other tools", False),
-    ("CellPhoneDB", "cellphonedb 5.0.1", "5.0.1", 9.8, "Other tools", False),
+    ("CellPhoneDB*", "cellphonedb 5.0.1", "5.0.1", 9.8, "Other tools", False),
     ("RCTD", "spacexr 2.2.1", "2.2.1", 7.9, "Other tools", False),
 ]
 
@@ -129,7 +130,7 @@ def draw(path, fg, grid, sub):
         txt = f"{fold:,.0f}×" if fold >= 10 else f"{fold:.1f}×"
         ax_l.text(fold * 1.15, yi, txt, va="center", ha="left", fontsize=9.0, fontweight="bold", color=fg)
         ax_l.text(-0.02, yi, lab, va="center", ha="right", fontsize=9.0, color=fg, transform=ax_l.get_yaxis_transform())
-    ax_l.set_title("Epigenomics, Community & Phylogenetics · 1 CPU thread (Linux)", fontsize=10.2, fontweight="bold", color=fg, loc="left", pad=22)
+    ax_l.set_title("Epigenomics, Community & Phylogenetics · peak dataset median (1T Linux)", fontsize=9.8, fontweight="bold", color=fg, loc="left", pad=22)
     l_handles = [
         plt.Line2D([], [], marker="o", ls="", color=COLORS[g],
                    label=g.replace(" (v0.3.4)", " (v0.3.4)").replace(" (v0.3.3)", " (v0.3.3)"))
@@ -148,7 +149,7 @@ def draw(path, fg, grid, sub):
         txt = f"{fold:,.0f}×" if fold >= 10 else f"{fold:.1f}×"
         ax_rt.text(fold * 1.15, yi, txt, va="center", ha="left", fontsize=9.0, fontweight="bold", color=fg)
         ax_rt.text(-0.02, yi, lab, va="center", ha="right", fontsize=9.0, color=fg, transform=ax_rt.get_yaxis_transform())
-    ax_rt.set_title("Single-cell (v0.3.3) · 1 CPU thread (Linux, 5 real datasets)", fontsize=10.2, fontweight="bold", color=fg, loc="left", pad=10)
+    ax_rt.set_title("Single-cell (v0.3.3) · peak dataset median (1T Linux)", fontsize=9.8, fontweight="bold", color=fg, loc="left", pad=10)
 
     # Bottom-right: Core library (19 rows, 4T Windows preprint Fig 2)
     r_order = ["Seurat", "Scanpy", "Other tools"]
@@ -165,7 +166,7 @@ def draw(path, fg, grid, sub):
         ax_rb.text(fold * 1.15, yi, txt, va="center", ha="left", fontsize=9.0, fontweight="bold", color=fg)
         lab_txt = f"{lab}{'†' if dag else ''}"
         ax_rb.text(-0.02, yi, lab_txt, va="center", ha="right", fontsize=9.0, color=fg, transform=ax_rb.get_yaxis_transform())
-    ax_rb.set_title("Core library · preprint Figure 2 (4 threads, Windows)", fontsize=10.2, fontweight="bold", color=fg, loc="left", pad=22)
+    ax_rb.set_title("Core library · preprint Figure 2 (Windows; 4T, * = 1T)", fontsize=9.8, fontweight="bold", color=fg, loc="left", pad=22)
     r_handles = [plt.Line2D([], [], marker="o", ls="", color=COLORS[g], label=g) for g in r_order]
     ax_rb.legend(handles=r_handles, loc="lower left", ncol=3, frameon=False, labelcolor=fg, fontsize=8.8, bbox_to_anchor=(0.0, 1.0))
 

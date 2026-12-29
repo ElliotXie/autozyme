@@ -3,9 +3,11 @@
 # Every function below replaces the inferCNV function of the same name. This
 # file is collated last, so its definitions win; the upstream files are kept
 # as they are, apart from the package name and the removed gc() calls in run().
-# The functions return the same values as upstream for the same inputs and the
-# same RNG state. The Gibbs sampler (run_gibb_sampling / inferCNVBayesNet) is
-# left exactly as upstream: same chains, burn-in and iterations.
+# Note: in fastinfercnv's default configuration, BayesNet MCMC uses accelerated
+# defaults (3 chains x 20 draws instead of 6 x 1,000) and flat ordering in
+# analysis_mode="samples". Set options(fastinfercnv.fast_mcmc = FALSE) and
+# options(fastinfercnv.fast_hclust = FALSE) for the full upstream sampler and
+# Ward clustering (see README.md for full comparisons).
 #
 # C++ kernels are in src/fastinfercnv.cpp.
 

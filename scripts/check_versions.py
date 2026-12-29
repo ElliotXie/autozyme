@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Verify autozyme_py and autozyme_r declare the same version.
 
-Three places hold the version literal:
+Four places hold the version literal:
   - autozyme_py/pyproject.toml          [project.version]
   - autozyme_py/src/autozyme/__init__.py  __version__
   - autozyme_r/DESCRIPTION              Version:
+  - CITATION.cff                        version:
 
 Run from CI on every push, and locally before tagging a release.
 Exits 0 on match, 1 on mismatch with a diff-style report.
@@ -44,18 +45,27 @@ def read_description() -> str:
     return m.group(1)
 
 
+def read_citation() -> str:
+    text = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    m = re.search(r"^version:\s*(\S+)", text, re.MULTILINE)
+    if not m:
+        raise RuntimeError("version: not found in CITATION.cff")
+    return m.group(1)
+
+
 def main() -> int:
     versions = {
-        "autozyme_py/pyproject.toml":         read_pyproject(),
+        "autozyme_py/pyproject.toml":           read_pyproject(),
         "autozyme_py/src/autozyme/__init__.py": read_init(),
-        "autozyme_r/DESCRIPTION":             read_description(),
+        "autozyme_r/DESCRIPTION":               read_description(),
+        "CITATION.cff":                         read_citation(),
     }
     unique = set(versions.values())
     width = max(len(k) for k in versions)
     for path, ver in versions.items():
         print(f"  {path.ljust(width)}  {ver}")
     if len(unique) == 1:
-        print(f"\nOK: all three pin {unique.pop()}")
+        print(f"\nOK: all four pin {unique.pop()}")
         return 0
     print(f"\nMISMATCH: {sorted(unique)} — bump them in lock-step before release")
     return 1
