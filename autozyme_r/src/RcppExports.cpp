@@ -96,6 +96,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// az_archr_exec
+SEXP az_archr_exec(int op, Rcpp::List args);
+RcppExport SEXP _autozyme_az_archr_exec(SEXP opSEXP, SEXP argsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type op(opSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type args(argsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_archr_exec(op, args));
+    return rcpp_result_gen;
+END_RCPP
+}
 // az_aucell_sparse_run
 SEXP az_aucell_sparse_run(SEXP p_sexp, SEXP i_sexp, SEXP x_sexp, SEXP n_genes_sexp, SEXP gs_ptr_sexp, SEXP gs_idx_sexp, SEXP set_sizes_sexp, SEXP inv_max_auc_sexp, SEXP T_sexp, SEXP n_threads_sexp);
 RcppExport SEXP _autozyme_az_aucell_sparse_run(SEXP p_sexpSEXP, SEXP i_sexpSEXP, SEXP x_sexpSEXP, SEXP n_genes_sexpSEXP, SEXP gs_ptr_sexpSEXP, SEXP gs_idx_sexpSEXP, SEXP set_sizes_sexpSEXP, SEXP inv_max_auc_sexpSEXP, SEXP T_sexpSEXP, SEXP n_threads_sexpSEXP) {
@@ -432,6 +444,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// az_bsseq_exec
+SEXP az_bsseq_exec(int op, Rcpp::List args);
+RcppExport SEXP _autozyme_az_bsseq_exec(SEXP opSEXP, SEXP argsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type op(opSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type args(argsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_bsseq_exec(op, args));
+    return rcpp_result_gen;
+END_RCPP
+}
 // az_caper_probe_symbols
 SEXP az_caper_probe_symbols(SEXP s_blas_path, SEXP s_lapack_path);
 RcppExport SEXP _autozyme_az_caper_probe_symbols(SEXP s_blas_pathSEXP, SEXP s_lapack_pathSEXP) {
@@ -617,6 +641,30 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type Kh(KhSEXP);
     Rcpp::traits::input_parameter< double >::type n(nSEXP);
     rcpp_result_gen = Rcpp::wrap(cpp_unified_inner(boot_tensor, ngenes, ngroups, nboot, Lflat, Loff, Rflat, Roff, coAflat, coAoff, coIflat, coIoff, agflat, agoff, antflat, antoff, Pnull_arr, nLR_active, Kh, n));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_chippeakanno_exec
+SEXP az_chippeakanno_exec(int op, Rcpp::List args);
+RcppExport SEXP _autozyme_az_chippeakanno_exec(SEXP opSEXP, SEXP argsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type op(opSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type args(argsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_chippeakanno_exec(op, args));
+    return rcpp_result_gen;
+END_RCPP
+}
+// az_cicero_exec
+SEXP az_cicero_exec(int op, Rcpp::List args);
+RcppExport SEXP _autozyme_az_cicero_exec(SEXP opSEXP, SEXP argsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type op(opSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type args(argsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_cicero_exec(op, args));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -910,6 +958,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// az_figr_exec
+SEXP az_figr_exec(int op, Rcpp::List args);
+RcppExport SEXP _autozyme_az_figr_exec(SEXP opSEXP, SEXP argsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type op(opSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type args(argsSEXP);
+    rcpp_result_gen = Rcpp::wrap(az_figr_exec(op, args));
+    return rcpp_result_gen;
+END_RCPP
+}
 // count_sum_by_group_dgc
 List count_sum_by_group_dgc(SEXP x_sexp, IntegerVector groups, int ngroups);
 RcppExport SEXP _autozyme_count_sum_by_group_dgc(SEXP x_sexpSEXP, SEXP groupsSEXP, SEXP ngroupsSEXP) {
@@ -1094,6 +1154,33 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< SEXP >::type s_methods(s_methodsSEXP);
     Rcpp::traits::input_parameter< SEXP >::type s_subplex_so(s_subplex_soSEXP);
     rcpp_result_gen = Rcpp::wrap(az_geiger_fit_batch(ext, s_starts, s_methods, s_subplex_so));
+    return rcpp_result_gen;
+END_RCPP
+}
+// gsva_kernel_cdf_quantile_cpp
+Rcpp::NumericMatrix gsva_kernel_cdf_quantile_cpp(Rcpp::NumericMatrix expr, int max_knots);
+RcppExport SEXP _autozyme_gsva_kernel_cdf_quantile_cpp(SEXP exprSEXP, SEXP max_knotsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type expr(exprSEXP);
+    Rcpp::traits::input_parameter< int >::type max_knots(max_knotsSEXP);
+    rcpp_result_gen = Rcpp::wrap(gsva_kernel_cdf_quantile_cpp(expr, max_knots));
+    return rcpp_result_gen;
+END_RCPP
+}
+// gsva_score_dense_cpp
+Rcpp::NumericMatrix gsva_score_dense_cpp(Rcpp::IntegerMatrix ranks, Rcpp::List gene_sets, bool max_diff, bool abs_ranking, double tau);
+RcppExport SEXP _autozyme_gsva_score_dense_cpp(SEXP ranksSEXP, SEXP gene_setsSEXP, SEXP max_diffSEXP, SEXP abs_rankingSEXP, SEXP tauSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type ranks(ranksSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type gene_sets(gene_setsSEXP);
+    Rcpp::traits::input_parameter< bool >::type max_diff(max_diffSEXP);
+    Rcpp::traits::input_parameter< bool >::type abs_ranking(abs_rankingSEXP);
+    Rcpp::traits::input_parameter< double >::type tau(tauSEXP);
+    rcpp_result_gen = Rcpp::wrap(gsva_score_dense_cpp(ranks, gene_sets, max_diff, abs_ranking, tau));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -2295,6 +2382,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_ace_ctx_eval_gen", (DL_FUNC) &_autozyme_az_ace_ctx_eval_gen, 3},
     {"_autozyme_az_ace_ctx_eval_pstack", (DL_FUNC) &_autozyme_az_ace_ctx_eval_pstack, 3},
     {"_autozyme_az_ace_reroot_joint", (DL_FUNC) &_autozyme_az_ace_reroot_joint, 8},
+    {"_autozyme_az_archr_exec", (DL_FUNC) &_autozyme_az_archr_exec, 2},
     {"_autozyme_az_aucell_sparse_run", (DL_FUNC) &_autozyme_az_aucell_sparse_run, 10},
     {"_autozyme_az_aucell_dense_run", (DL_FUNC) &_autozyme_az_aucell_dense_run, 7},
     {"_autozyme_az_aucell_calc_auc", (DL_FUNC) &_autozyme_az_aucell_calc_auc, 7},
@@ -2313,6 +2401,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_biogeobears_calc_loglike_sp", (DL_FUNC) &_autozyme_az_biogeobears_calc_loglike_sp, 22},
     {"_autozyme_az_biogeobears_fill_qmat", (DL_FUNC) &_autozyme_az_biogeobears_fill_qmat, 10},
     {"_autozyme_az_biogeobears_assemble_coo", (DL_FUNC) &_autozyme_az_biogeobears_assemble_coo, 21},
+    {"_autozyme_az_bsseq_exec", (DL_FUNC) &_autozyme_az_bsseq_exec, 2},
     {"_autozyme_az_caper_probe_symbols", (DL_FUNC) &_autozyme_az_caper_probe_symbols, 2},
     {"_autozyme_az_caper_clear_cache", (DL_FUNC) &_autozyme_az_caper_clear_cache, 0},
     {"_autozyme_az_caper_tree_ws_create", (DL_FUNC) &_autozyme_az_caper_tree_ws_create, 7},
@@ -2326,6 +2415,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_cpp_aggregate_triMean_boot", (DL_FUNC) &_autozyme_cpp_aggregate_triMean_boot, 4},
     {"_autozyme_cpp_outer_Pnull", (DL_FUNC) &_autozyme_cpp_outer_Pnull, 8},
     {"_autozyme_cpp_unified_inner", (DL_FUNC) &_autozyme_cpp_unified_inner, 20},
+    {"_autozyme_az_chippeakanno_exec", (DL_FUNC) &_autozyme_az_chippeakanno_exec, 2},
+    {"_autozyme_az_cicero_exec", (DL_FUNC) &_autozyme_az_cicero_exec, 2},
     {"_autozyme_az_corhmm_eval_dev", (DL_FUNC) &_autozyme_az_corhmm_eval_dev, 7},
     {"_autozyme_az_corhmm_anc_scaled", (DL_FUNC) &_autozyme_az_corhmm_anc_scaled, 5},
     {"_autozyme_az_corhmm_ctx_create", (DL_FUNC) &_autozyme_az_corhmm_ctx_create, 21},
@@ -2342,6 +2433,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_fastgam_fit", (DL_FUNC) &_autozyme_fastgam_fit, 10},
     {"_autozyme_calcEsLeBatchCpp", (DL_FUNC) &_autozyme_calcEsLeBatchCpp, 3},
     {"_autozyme_fastFgseaMultilevelBatchCpp", (DL_FUNC) &_autozyme_fastFgseaMultilevelBatchCpp, 8},
+    {"_autozyme_az_figr_exec", (DL_FUNC) &_autozyme_az_figr_exec, 2},
     {"_autozyme_count_sum_by_group_dgc", (DL_FUNC) &_autozyme_count_sum_by_group_dgc, 3},
     {"_autozyme_portable_rank_dgc", (DL_FUNC) &_autozyme_portable_rank_dgc, 3},
     {"_autozyme_rank_sum_by_group_dgc", (DL_FUNC) &_autozyme_rank_sum_by_group_dgc, 3},
@@ -2356,6 +2448,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_geiger_is_live_extptr", (DL_FUNC) &_autozyme_az_geiger_is_live_extptr, 1},
     {"_autozyme_az_geiger_lik_eval", (DL_FUNC) &_autozyme_az_geiger_lik_eval, 3},
     {"_autozyme_az_geiger_fit_batch", (DL_FUNC) &_autozyme_az_geiger_fit_batch, 4},
+    {"_autozyme_gsva_kernel_cdf_quantile_cpp", (DL_FUNC) &_autozyme_gsva_kernel_cdf_quantile_cpp, 2},
+    {"_autozyme_gsva_score_dense_cpp", (DL_FUNC) &_autozyme_gsva_score_dense_cpp, 5},
     {"_autozyme_fast_smooth_window_cpp", (DL_FUNC) &_autozyme_fast_smooth_window_cpp, 2},
     {"_autozyme_fast_smooth_long_chromosomes_cpp", (DL_FUNC) &_autozyme_fast_smooth_long_chromosomes_cpp, 4},
     {"_autozyme_fast_scale_columns_cpp", (DL_FUNC) &_autozyme_fast_scale_columns_cpp, 2},

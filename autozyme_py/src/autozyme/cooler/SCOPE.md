@@ -1,0 +1,21 @@
+# `autozyme.cooler` — Scope & Performance Notes
+
+- **Target**: `cooler.balance_cooler` (in-process Python API; call `autozyme.activate("cooler")` before `from cooler import balance_cooler` so module-bound names pick up the patch. The `cooler balance` CLI spawns its own process without `autozyme.activate()`).
+- **Tested against**: `cooler 0.12.1` (Python 3.10/3.12, NumPy 1.26/2.4, Numba 0.61–0.65+, h5py 3.8–3.16).
+- **Headline & Threading Disclosure (Platform R, 5 real mouse/human `.mcool` cohorts, group `cooler-attest-20261227T111819`)**:
+  - **1T Headline (0.6M–8.7M pixels, 0.0 ULP bit-exact across all 15 attested cells)**: **55.6×–60.5×** (`bias_max_abs = 0.0`, `var_abs = 0.0`, `scale_abs = 0.0`).
+  - **Multi-thread (4T/8T) Disclosure**: On attested single-chunk (<10M pixel) tiers, warm-cache speedups are **84.4×–110.0× (4T)** and **80.8×–150.3× (8T)** (cold-cache first threaded call includes ~3–4 s one-time Numba disk-cached compile). Upstream `cooler` parallelizes across `chunksize` (default 10M pixels), so maps under 10M pixels use 1 upstream worker even with a 4/8-worker pool; on multi-chunk (>10M pixel) maps where upstream scales across workers, the 4T/8T ratio is correspondingly lower than single-chunk figures (unattested workstation estimate on 30.1M-pixel 4-chunk 10 kb `test_hESC` gave ~69× at 1T and ~33× at 4T).
+- **Memory, `chunksize`, & 60M-Pixel Cap**:
+  - Below `AUTOZYME_COOLER_MAX_NNZ` (default `60,000,000` stored pixels), the fast path loads pixels once into compact CSR/CSC buffers (~300–490 MB on attested tiers; up to ~1.2 GB near the 60M-pixel cap) and ignores smaller `chunksize` hints.
+  - Above `AUTOZYME_COOLER_MAX_NNZ` (e.g., deep 1 kb maps), the patch emits a `RuntimeWarning` and delegates to upstream chunked balancing (**1×**).
+- **Accepted `map` Callables & Optional `numba`**:
+  - Accepted fast-path mappers: builtin `map`, or bound `.map` / `.imap` / `.imap_unordered` methods on `multiprocessing.Pool` / `ThreadPool` / `concurrent.futures.Executor` objects exposing `_processes`, `nproc`, or `_max_workers`. Wrapped/custom mappers emit a `RuntimeWarning` and delegate to upstream.
+  - Full ~60× speed requires `numba` (disk-cached when writable, automatically retrying in-memory `cache=False` on read-only filesystems). When `numba` is absent, activation emits a `RuntimeWarning` with the underlying reason and uses the single-pass NumPy ICE fallback (~10×).
+- **Fork Safety & Logs**:
+  - Activation warms only serial kernels (never initializes GNU OpenMP at `activate()`).
+  - Both a POSIX `os.register_at_fork` hook AND an import/call-time Linux inherited-OpenMP detector (`multiprocessing` parent PID + `/proc/self/status` native thread check) detect whether *any* Numba code initialized GNU OpenMP prior to `fork()`—even when `activate("cooler")` runs lazily inside a forked worker—routing forked children to the 60× serial Numba kernel instead of aborting. Fork-safe threading layers (`tbb`, `workqueue`) keep full parallelism in forked children.
+  - **Parent OpenMP restriction**: running a multi-worker `balance_cooler` call initializes Numba's OpenMP layer in the parent process; if a Linux session later forks a child that runs *other* unrelated `@njit(parallel=True)` code under GNU OpenMP, use `multiprocessing.get_context("spawn")` or `NUMBA_THREADING_LAYER=tbb`.
+  - The Numba path omits upstream's per-iteration `INFO` variance logs (the NumPy fallback retains them), holds the GIL during Numba loops, and preserves `ConvergenceWarning`.
+- **Numerical Scope**:
+  - Single-chunk maps (`nnz <= chunksize`): **0.0 ULP bit-exact** across 1T, 4T, and 8T via pull-based CSR+CSC parallel ICE.
+  - Multi-chunk maps (`nnz > chunksize`): identical NaN masks & convergence flags, `bias_max_abs ~ 1e-17`, and `~1e-10`–`1e-9` rounding difference in `var`/`scale` relative to chunked `np.bincount` reduction.

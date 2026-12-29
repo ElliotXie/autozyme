@@ -18,6 +18,9 @@
 #   - "scrna_spatial": seurat + bayesspace + infercnv + rctd + bayesprism --
 #     spatial transcriptomics with CNV and deconvolution, common in tumor /
 #     TME analyses.
+#   - "epigenomics": chippeakanno + bsseq + cicero + archr + figr --
+#     ChIP-seq peak overlaps, WGBS smoothing, and scATAC co-accessibility /
+#     peak-to-gene regulatory linkage.
 #   - "phylogenetics": ape_ace + biogeobears + caper_pgls + corhmm + geiger +
 #     phytools_simmap + picante_sespd + rpanda -- phylogenetic comparative
 #     methods, ancestral state reconstruction, and community phylogenetics.
@@ -26,6 +29,7 @@
   scrna_signaling  = c("seurat", "cellchat", "nichenetr", "scriabin"),
   scrna_trajectory = c("seurat", "mast", "slingshot", "tradeseq", "destiny"),
   scrna_spatial    = c("seurat", "bayesspace", "infercnv", "rctd", "bayesprism"),
+  epigenomics      = c("chippeakanno", "bsseq", "cicero", "archr", "figr"),
   phylogenetics    = c(
     "ape_ace", "biogeobears", "caper_pgls", "corhmm",
     "geiger", "phytools_simmap", "picante_sespd", "rpanda"
@@ -49,19 +53,25 @@
 # AUTOZYME-GENERATED-UPSTREAMS-BEGIN
 .zyme_upstreams <- list(
   ape_ace         = "ape",
+  archr           = "ArchR",
   aucell          = "AUCell",
   batchelor       = "batchelor",
   bayesprism      = "BayesPrism",
   bayesspace      = "BayesSpace",
   biogeobears     = "BioGeoBEARS",
+  bsseq           = "bsseq",
   caper_pgls      = "caper",
   cellchat        = "CellChat",
+  chippeakanno    = "ChIPpeakAnno",
+  cicero          = "cicero",
   clusterprofiler = "clusterProfiler",
   corhmm          = "corHMM",
   decontx         = "celda",
   destiny         = "destiny",
   fgsea           = "fgsea",
+  figr            = "FigR",
   geiger          = "geiger",
+  gsva            = "GSVA",
   infercnv        = "infercnv",
   maftools        = "maftools",
   mast            = "MAST",
@@ -76,6 +86,7 @@
   slingshot       = "slingshot",
   soupx           = "SoupX",
   tradeseq        = "tradeSeq",
+  ucell           = "UCell",
   vegan           = "vegan",
   wgcna           = "WGCNA",
   zinbwave        = "zinbwave"

@@ -15,9 +15,10 @@ the list will grow):
   - "scrna_core": scanpy + scvelo + harmonypy + palantir + liana + pertpy --
     the everyday AnnData single-cell workflow (integration, trajectory,
     cell-cell communication, perturbation distances).
-  - "scrna_spatial": scanpy + cell2location + squidpy_cooccurrence --
-    spatial transcriptomics workflow; both cell2location and squidpy
-    depend on scanpy.
+  - "scrna_spatial": scanpy + cell2location + squidpy_cooccurrence + graphst --
+    spatial transcriptomics workflow.
+  - "epigenomics": cooler + cooltools + mustache + tobias + pycistopic --
+    3D genome (Hi-C/Micro-C), ATAC-seq footprinting, and scATAC topic modeling.
   - "phylogenetics": ete4 + treetime + orthofinder -- tree comparison,
     phylodynamics, and orthogroup inference.
   - "molecular_dynamics": mdanalysis_rmsd + prody -- protein structural
@@ -33,7 +34,8 @@ from __future__ import annotations
 
 SUBSETS: dict[str, list[str]] = {
     "scrna_core":         ["scanpy", "scvelo", "harmonypy", "palantir", "liana", "pertpy"],
-    "scrna_spatial":      ["scanpy", "cell2location", "squidpy_cooccurrence"],
+    "scrna_spatial":      ["scanpy", "cell2location", "squidpy_cooccurrence", "graphst"],
+    "epigenomics":        ["cooler", "cooltools", "mustache", "tobias", "pycistopic"],
     "phylogenetics":      ["ete4", "treetime", "orthofinder"],
     "molecular_dynamics": ["mdanalysis_rmsd", "prody"],
     "climate":            ["xclim"],
@@ -53,23 +55,29 @@ UPSTREAMS: dict[str, list[str]] = {
     "astropy_boxleastsquares": ["astropy"],
     "cell2location": ["cell2location", "pyro"],
     "cellphonedb": ["cellphonedb"],
+    "cooler": ["cooler"],
+    "cooltools": ["cooltools"],
     "dipy": ["dipy"],
     "ete4": ["ete4"],
     "fipy": ["fipy"],
+    "graphst": ["GraphST"],
     "harmonypy": ["harmonypy"],
     "liana": ["liana"],
     "lifelines": ["lifelines", "numba"],
     "mdanalysis_rmsd": ["MDAnalysis"],
+    "mustache": ["mustache"],
     "obspy": ["obspy"],
     "orthofinder": ["orthofinder"],
     "palantir": ["palantir"],
     "pertpy": ["pertpy"],
     "prody": ["prody"],
+    "pycistopic": ["pycisTopic"],
     "sarsen": ["sarsen", "xarray_sentinel"],
     "scanpy": ["scanpy"],
     "scvelo": ["scvelo"],
     "squidpy_cooccurrence": ["squidpy"],
     "statsmodels": ["statsmodels"],
+    "tobias": ["tobias"],
     "treetime": ["Bio", "treetime"],
     "xclim": ["xclim"],
 }

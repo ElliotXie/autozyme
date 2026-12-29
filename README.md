@@ -1,6 +1,6 @@
 # AutoZyme
 
-**AutoZyme** is an autonomous multi-agent framework that makes scientific software run faster on ordinary CPUs while keeping its results. **AutoZyme-Library** now ships **54 drop-in accelerators** (32 R + 22 Python) across single-cell genomics, phylogenetics, spatial transcriptomics, structural biology, and more, by up to **2,411×**. Install pre-built patches, or run the framework to optimize a function it doesn't ship yet.
+**AutoZyme** is an autonomous multi-agent framework that makes scientific software run faster on ordinary CPUs while keeping its results. **AutoZyme-Library** now ships **66 drop-in accelerators** (38 R + 28 Python) across single-cell genomics, epigenomics & 3D genome, phylogenetics, spatial transcriptomics, structural biology, and more, by up to **2,411×**. Install pre-built patches, or run the framework to optimize a function it doesn't ship yet.
 
 [![Preprint](https://img.shields.io/badge/preprint-bioRxiv-brightgreen)](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1)
 [![Docs](https://img.shields.io/badge/docs-autozyme.com-brightgreen)](https://autozyme.com/docs/)
@@ -10,10 +10,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/speedups_dark.svg">
-  <img alt="AutoZyme speedups across 20 new v0.3.3 phylogenetics and single-cell packages (1 CPU thread Linux) and core preprint library" src="docs/img/speedups_light.svg">
+  <img alt="AutoZyme speedups across new v0.3.4 epigenomics, community, and v0.3.3 packages (1 CPU thread Linux) and core preprint library" src="docs/img/speedups_light.svg">
 </picture>
 
-**Left (new in v0.3.3):** Linux (Intel Xeon Gold 6448Y), **1 CPU thread**, median paired runs from each patch's `speedups_finalized.tsv` — every new patch is verified across **5 independent real datasets** (including 2 blind out-of-distribution cohorts) and independently audited in an isolated sandbox. **Right (core library, [preprint](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1) Figure 2):** Windows 11, AMD Ryzen 9 7950X, 4 threads, median of 3 runs; Seurat and Scanpy on 208k PBMCs, other tools on their representative benchmark data. Every speedup keeps outputs within the task's concordance check.
+**Left (new in v0.3.4 & v0.3.3 highlights):** Linux (Intel Xeon Gold 6448Y), **1 CPU thread**, median paired runs from each patch's `speedups_finalized.tsv` — every new patch is verified across **5 independent real datasets** (including 2 blind out-of-distribution cohorts) and independently audited in an isolated sandbox. **Right (core library, [preprint](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1) Figure 2):** Windows 11, AMD Ryzen 9 7950X, 4 threads, median of 3 runs; Seurat and Scanpy on 208k PBMCs, other tools on their representative benchmark data. Every speedup keeps outputs within the task's concordance check.
 
 † The current release added its own speedup for this function. Measured against it: Seurat 6.0 `FindAllMarkers` 1.3× (1 thread) to 4× (8 threads), `RunPCA` 5.6–5.9×, `ScaleData` 2–4×, `FindVariableFeatures` 5.3–6.7×; Scanpy 1.13 `rank_genes_groups` 6–17× over its new illico backend, `pca` 1.8–6.8× over `covariance_eigh`, `highly_variable_genes` (`seurat_v3`, batch) 4.3–7.9× and `scale` 3.3–3.8× on one thread (merged upstream in `scverse/scanpy#4602`).
 
@@ -40,9 +40,10 @@ Three steps in either language: **install**, **activate** a package or domain bu
 # install
 remotes::install_github("ElliotXie/autozyme", subdir = "autozyme_r")
 
-# activate one package, or a curated bundle (e.g. "scrna_core", "phylogenetics")
+# activate one package, or a curated bundle (e.g. "scrna_core", "epigenomics", "phylogenetics")
 library(autozyme)
-autozyme::activate("seurat")          # or "aucell", "batchelor", "bayesprism", "zinbwave", ...
+autozyme::activate("seurat")          # or "gsva", "aucell", "batchelor", "bayesprism", "zinbwave", ...
+autozyme::activate("epigenomics")     # chippeakanno, bsseq, cicero, archr, figr
 autozyme::activate("phylogenetics")   # ape_ace, biogeobears, caper_pgls, corhmm, geiger, phytools_simmap, picante_sespd, rpanda
 
 # run your existing code, now faster
@@ -57,16 +58,46 @@ markers <- FindAllMarkers(obj)
 # install
 pip install autozyme
 
-# activate one package, or a curated bundle (e.g. "scrna_core", "phylogenetics")
+# activate one package, or a curated bundle (e.g. "scrna_core", "epigenomics", "phylogenetics")
 import autozyme
-autozyme.activate("scanpy")           # or "liana", "pertpy", "harmonypy", "palantir", ...
+autozyme.activate("scanpy")           # or "graphst", "liana", "pertpy", "harmonypy", "palantir", ...
+autozyme.activate("epigenomics")      # cooler, cooltools, mustache, tobias, pycistopic
 autozyme.activate("phylogenetics")    # ete4, treetime, orthofinder
 
 # run your existing code, now faster
 sc.tl.rank_genes_groups(adata, "leiden")
 ```
 
-Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 54 available patches (32 R + 22 Python), or browse the [full documentation and patch catalog](https://autozyme.com/docs/users/patch-catalog) at [autozyme.com/docs](https://autozyme.com/docs/).
+Activate as many packages or domain bundles (`scrna_core`, `scrna_signaling`, `scrna_trajectory`, `scrna_spatial`, `epigenomics`, `phylogenetics`, `molecular_dynamics`, `climate`) as you need — only packages installed in your environment are activated. Run `autozyme::dashboard()` (R) or `python -m autozyme` (Python) to list all 66 available patches (38 R + 28 Python), or browse the [full documentation and patch catalog](https://autozyme.com/docs/users/patch-catalog) at [autozyme.com/docs](https://autozyme.com/docs/).
+
+### New in v0.3.4
+
+All 12 new patches below were verified on Linux (Intel Xeon Gold 6448Y, 1 CPU thread, plus 4T/8T) across **5 independent real datasets** (3 dev + 2 blind out-of-distribution cohorts) and independently audited in an isolated sandbox.
+
+**Epigenomics & 3D Genome (`activate("epigenomics")`):**
+
+| Patch | Upstream | 1T Linux speedup (5 real datasets) | Activate |
+|---|---|---|---|
+| `tobias` | tobias 0.17.5 `tobias_footprint_array()` | **426–1,231×** 1T (up to **3,293×** on 8T, 0-ULP) | `autozyme.activate("tobias")` |
+| `bsseq` | bsseq 1.50.0 `BSmooth()` | **115–501×** 1T (up to **520×** on 4T/8T, -85% RAM) | `autozyme::activate("bsseq")` |
+| `figr` | FigR 0.1.0 `runGenePeakcorr()` | **110–284×** 1T (up to **341×** on 8T, exact links) | `autozyme::activate("figr")` |
+| `cicero` | cicero 1.29.2 `run_cicero()` | **54–143×** 1T (up to **553×** on 8T, Jaccard 1.0) | `autozyme::activate("cicero")` |
+| `cooltools` | cooltools 0.7.1 `insulation()` | **55–98×** 1T (up to **385×** on 8T, exact boundaries) | `autozyme.activate("cooltools")` |
+| `chippeakanno` | ChIPpeakAnno 3.49.0 `findOverlapsOfPeaks()` | **33–72×** 1T (100% `identical()` S4 output) | `autozyme::activate("chippeakanno")` |
+| `cooler` | cooler 0.12.1 `balance_cooler()` | **56–60×** 1T (up to **150×** on 8T, 0-ULP) | `autozyme.activate("cooler")` |
+| `mustache` | mustache_hic 1.3.3 `regulator()` | **32–45×** 1T (up to **72×** on 8T, Jaccard 1.0) | `autozyme.activate("mustache")` |
+| `pycistopic` | pycisTopic 2.0a `run_cgs_models()` | **33–38×** 1T (exact topics & posteriors) | `autozyme.activate("pycistopic")` |
+| `archr` | ArchR 1.0.3 `addPeak2GeneLinks()` | **25–30×** 1T (`≤ 1e-14` correlation/FDR diff) | `autozyme::activate("archr")` |
+
+**Community Requests (`autozyme.com/suggest`):**
+
+| Patch | Upstream | 1T Linux speedup (5 real datasets) | Activate |
+|---|---|---|---|
+| `gsva` | GSVA 2.7.28 `gsva(gsvaParam(..., kcdf="Gaussian"))` | **108–876×** 1T (up to **380×** on 8T, `r = 1.000000`)* | `autozyme::activate("gsva")` |
+| `graphst` | GraphST 1.1.1 `GraphST.train()` | **8.8–36.3×** 1T (exact conservative default, `r ≥ 0.998`)** | `autozyme.activate("graphst")` |
+
+\* `gsva` is strictly version-gated to archived Bioconductor snapshot `GSVA 2.7.28` with explicit `kcdf = "Gaussian"` on Unix; other `GSVA` releases and default `kcdf = "auto"` delegate unchanged to upstream (see `autozyme_r/inst/patches/gsva/SCOPE.md`).
+\** `graphst` defaults to exact conservative 600-epoch training (`approx=False`); an explicit opt-in approximate mode (`autozyme.graphst.approx_mode()`) is available strictly for coarse exploratory prototyping (see `autozyme_py/src/autozyme/graphst/SCOPE.md`).
 
 ### New in v0.3.3
 

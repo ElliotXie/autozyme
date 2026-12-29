@@ -1,5 +1,6 @@
 """README speedup chart (light & dark SVG):
-Left panel  — New in v0.3.3 (20 packages: 11 phylogenetics + 9 single-cell),
+Left panel  — New in v0.3.4 (12 packages: 10 epigenomics & 3D genome + 2 community
+              requests) plus v0.3.3 highlights (phylogenetics & single-cell),
               Linux Intel Xeon Gold 6448Y, 1 CPU thread, median across paired runs
               from speedups_finalized.tsv (each verified on 5 real datasets).
 Right panel — Core library from the preprint (Figure 2): Windows 11, Ryzen 9 7950X,
@@ -12,29 +13,30 @@ matplotlib.use("svg")
 import matplotlib.pyplot as plt
 
 # Left panel: (label, version, fold, group)
-V033_ROWS = [
-    # Phylogenetics (11)
-    ("picante ses.pd", "picante 1.8.4", 1615.8, "Phylogenetics (v0.3.3)"),
-    ("phytools make.simmap", "phytools 2.5.2", 357.8, "Phylogenetics (v0.3.3)"),
-    ("caper pgls", "caper 1.0.4", 353.4, "Phylogenetics (v0.3.3)"),
-    ("geiger fitContinuous", "geiger 2.0.12", 115.5, "Phylogenetics (v0.3.3)"),
-    ("ape ace", "ape 5.8.1", 89.4, "Phylogenetics (v0.3.3)"),
-    ("BioGeoBEARS", "BioGeoBEARS 1.1.4", 46.7, "Phylogenetics (v0.3.3)"),
-    ("RPANDA fit_env", "RPANDA 2.5", 32.8, "Phylogenetics (v0.3.3)"),
-    ("corHMM", "corHMM 2.10.5", 28.6, "Phylogenetics (v0.3.3)"),
-    ("TreeTime run", "treetime 0.12.1", 19.6, "Phylogenetics (v0.3.3)"),
-    ("ETE4 tree tools", "ete4 4.4.0", 16.3, "Phylogenetics (v0.3.3)"),
-    ("OrthoFinder orthologs", "orthofinder 3.2", 10.4, "Phylogenetics (v0.3.3)"),
-    # Single-cell (9)
-    ("AUCell AUCell_run", "AUCell 1.28.0", 198.1, "Single-cell (v0.3.3)"),
-    ("destiny DiffusionMap", "destiny 3.27.0", 57.7, "Single-cell (v0.3.3)"),
-    ("liana rank_aggregate", "liana 2.1.2", 21.7, "Single-cell (v0.3.3)"),
-    ("BayesPrism run.prism", "BayesPrism 2.2.3", 19.5, "Single-cell (v0.3.3)"),
-    ("batchelor fastMNN", "batchelor 1.26.0", 9.8, "Single-cell (v0.3.3)"),
-    ("zinbwave zinbFit", "zinbwave 1.28.0", 9.3, "Single-cell (v0.3.3)"),
-    ("pertpy edistance", "pertpy 1.4.0", 7.3, "Single-cell (v0.3.3)"),
-    ("Palantir run_palantir", "palantir 1.4.6", 4.1, "Single-cell (v0.3.3)"),
-    ("harmonypy run_harmony", "harmonypy 2.1.0", 3.3, "Single-cell (v0.3.3)"),
+V034_ROWS = [
+    # Epigenomics & 3D Genome (v0.3.4, 10)
+    ("TOBIAS footprint", "tobias 0.17.5", 1230.8, "Epigenomics (v0.3.4)"),
+    ("bsseq BSmooth", "bsseq 1.50.0", 501.3, "Epigenomics (v0.3.4)"),
+    ("FigR runGenePeakcorr", "FigR 0.1.0", 283.6, "Epigenomics (v0.3.4)"),
+    ("cicero run_cicero", "cicero 1.29.2", 142.6, "Epigenomics (v0.3.4)"),
+    ("cooltools insulation", "cooltools 0.7.1", 97.7, "Epigenomics (v0.3.4)"),
+    ("ChIPpeakAnno overlaps", "ChIPpeakAnno 3.49.0", 71.6, "Epigenomics (v0.3.4)"),
+    ("cooler balance", "cooler 0.12.1", 60.1, "Epigenomics (v0.3.4)"),
+    ("Mustache loops", "mustache_hic 1.3.3", 44.7, "Epigenomics (v0.3.4)"),
+    ("pycisTopic LDA", "pycisTopic 2.0a", 37.6, "Epigenomics (v0.3.4)"),
+    ("ArchR Peak2Gene", "ArchR 1.0.3", 29.9, "Epigenomics (v0.3.4)"),
+    # Community requests (v0.3.4, 2)
+    ("GSVA Gaussian", "GSVA 2.7.28", 876.1, "Community (v0.3.4)"),
+    ("GraphST train", "GraphST 1.1.1", 36.3, "Community (v0.3.4)"),
+    # Phylogenetics & Single-cell highlights (v0.3.3, 8)
+    ("picante ses.pd", "picante 1.8.4", 1615.8, "v0.3.3 highlights"),
+    ("phytools make.simmap", "phytools 2.5.2", 357.8, "v0.3.3 highlights"),
+    ("caper pgls", "caper 1.0.4", 353.4, "v0.3.3 highlights"),
+    ("AUCell AUCell_run", "AUCell 1.28.0", 198.1, "v0.3.3 highlights"),
+    ("geiger fitContinuous", "geiger 2.0.12", 115.5, "v0.3.3 highlights"),
+    ("ape ace", "ape 5.8.1", 89.4, "v0.3.3 highlights"),
+    ("destiny DiffusionMap", "destiny 3.27.0", 57.7, "v0.3.3 highlights"),
+    ("BioGeoBEARS", "BioGeoBEARS 1.1.4", 46.7, "v0.3.3 highlights"),
 ]
 
 # Right panel: (label, measured version, current release, fold, group, dagger)
@@ -61,8 +63,9 @@ CORE_ROWS = [
 ]
 
 COLORS = {
-    "Phylogenetics (v0.3.3)": "#7c3aed",
-    "Single-cell (v0.3.3)": "#0891b2",
+    "Epigenomics (v0.3.4)": "#db2777",
+    "Community (v0.3.4)": "#d97706",
+    "v0.3.3 highlights": "#7c3aed",
     "Seurat": "#2f6fdf",
     "Scanpy": "#e8833a",
     "Other tools": "#2a9d6f",
@@ -89,11 +92,11 @@ def draw(path, fg, grid, sub):
     fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(14.2, 7.8))
     fig.patch.set_alpha(0)
 
-    # Left panel: v0.3.3 (20 rows)
-    l_order = ["Phylogenetics (v0.3.3)", "Single-cell (v0.3.3)"]
+    # Left panel: v0.3.4 (12) + v0.3.3 highlights (8)
+    l_order = ["Epigenomics (v0.3.4)", "Community (v0.3.4)", "v0.3.3 highlights"]
     l_rows = []
     for g in l_order:
-        l_rows += sorted([r for r in V033_ROWS if r[3] == g], key=lambda r: -r[2])
+        l_rows += sorted([r for r in V034_ROWS if r[3] == g], key=lambda r: -r[2])
     n_l = len(l_rows)
     _style_axis(ax_l, n_l, fg, grid)
     for yi, (lab, ver, fold, g) in zip(range(n_l - 1, -1, -1), l_rows):
@@ -103,9 +106,9 @@ def draw(path, fg, grid, sub):
         txt = f"{fold:,.0f}×" if fold >= 10 else f"{fold:.1f}×"
         ax_l.text(fold * 1.15, yi, txt, va="center", ha="left", fontsize=9.2, fontweight="bold", color=fg)
         ax_l.text(-0.02, yi, lab, va="center", ha="right", fontsize=9.2, color=fg, transform=ax_l.get_yaxis_transform())
-    ax_l.set_title("New in v0.3.3 · 1 CPU thread (Linux, 5 real datasets)", fontsize=10.5, fontweight="bold", color=fg, loc="left", pad=22)
-    l_handles = [plt.Line2D([], [], marker="o", ls="", color=COLORS[g], label=g.replace(" (v0.3.3)", "")) for g in l_order]
-    ax_l.legend(handles=l_handles, loc="lower left", ncol=2, frameon=False, labelcolor=fg, fontsize=9, bbox_to_anchor=(0.0, 1.0))
+    ax_l.set_title("New in v0.3.4 & v0.3.3 · 1 CPU thread (Linux, 5 real datasets)", fontsize=10.5, fontweight="bold", color=fg, loc="left", pad=22)
+    l_handles = [plt.Line2D([], [], marker="o", ls="", color=COLORS[g], label=g.replace(" (v0.3.4)", "")) for g in l_order]
+    ax_l.legend(handles=l_handles, loc="lower left", ncol=3, frameon=False, labelcolor=fg, fontsize=8.8, bbox_to_anchor=(0.0, 1.0))
 
     # Right panel: Core library (19 rows)
     r_order = ["Seurat", "Scanpy", "Other tools"]

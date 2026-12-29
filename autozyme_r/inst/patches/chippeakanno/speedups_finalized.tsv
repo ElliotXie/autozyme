@@ -1,0 +1,31 @@
+patch	package_version	tier	threads	platform	dataset	variant	status	n_reps	sec_reps	sec_mean	sec_median	mem_reps	mem_mean	mem_median	speedup_x_reps	speedup_x_mean	speedup_x_median	pass_rate	metrics_json_median	fw_versions	ts_first	ts_last	thread_scaling
+chippeakanno	ChIPpeakAnno 3.49.0	small	1	Linux	HepG2	baseline	ok	2	30.048, 29.983	30.015	30.015									0.3.1	2026-12-27T11:14:39	2026-12-27T11:15:31	flat
+chippeakanno	ChIPpeakAnno 3.49.0	small	1	Linux	HepG2	patched	ok	2	0.905, 0.905	0.905	0.905				33.207, 33.159	33.183	33.183	1.0	"{""counts_exact"":1.0,""groups_exact"":1.0,""merged_exact"":1.0,""pairs_exact"":1.0,""schema_exact"":1.0,""sources_exact"":1.0}"	0.3.1	2026-12-27T11:14:52	2026-12-27T11:15:43	flat
+chippeakanno	ChIPpeakAnno 3.49.0	small	4	Linux	HepG2	baseline	ok	2	30.048, 29.983	30.015	30.015									0.3.1	2026-12-27T11:14:39	2026-12-27T11:15:31	flat
+chippeakanno	ChIPpeakAnno 3.49.0	small	4	Linux	HepG2	patched	ok	2	0.901, 0.903	0.902	0.902				33.357, 33.199	33.278	33.278	1.0		0.3.1	2026-12-27T11:16:01	2026-12-27T11:16:10	flat
+chippeakanno	ChIPpeakAnno 3.49.0	small	8	Linux	HepG2	baseline	ok	2	30.048, 29.983	30.015	30.015									0.3.1	2026-12-27T11:14:39	2026-12-27T11:15:31	flat
+chippeakanno	ChIPpeakAnno 3.49.0	small	8	Linux	HepG2	patched	ok	2	0.874, 0.910	0.892	0.892				34.377, 32.933	33.655	33.655	1.0		0.3.1	2026-12-27T11:16:28	2026-12-27T11:16:38	flat
+chippeakanno	ChIPpeakAnno 3.49.0	medium	1	Linux	GM12878	baseline	ok	2	56.845, 56.970	56.908	56.908									0.3.1	2026-12-27T11:15:07	2026-12-27T11:16:28	flat
+chippeakanno	ChIPpeakAnno 3.49.0	medium	1	Linux	GM12878	patched	ok	2	0.993, 1.022	1.008	1.008				57.226, 55.697	56.462	56.462	1.0	"{""counts_exact"":1.0,""cpu_per_wall_1t"":1.000268,""groups_exact"":1.0,""merged_exact"":1.0,""pairs_exact"":1.0,""schema_exact"":1.0,""sources_exact"":1.0}"	0.3.1	2026-12-27T11:15:21	2026-12-27T11:16:42	flat
+chippeakanno	ChIPpeakAnno 3.49.0	medium	4	Linux	GM12878	baseline	ok	2	56.845, 56.970	56.908	56.908									0.3.1	2026-12-27T11:15:07	2026-12-27T11:16:28	flat
+chippeakanno	ChIPpeakAnno 3.49.0	medium	4	Linux	GM12878	patched	ok	2	0.966, 0.974	0.97	0.97				58.818, 58.481	58.65	58.65	1.0		0.3.1	2026-12-27T11:17:00	2026-12-27T11:17:11	flat
+chippeakanno	ChIPpeakAnno 3.49.0	medium	8	Linux	GM12878	baseline	ok	2	56.845, 56.970	56.908	56.908									0.3.1	2026-12-27T11:15:07	2026-12-27T11:16:28	flat
+chippeakanno	ChIPpeakAnno 3.49.0	medium	8	Linux	GM12878	patched	ok	2	0.946, 0.972	0.959	0.959				60.081, 58.599	59.34	59.34	1.0		0.3.1	2026-12-27T11:17:29	2026-12-27T11:17:39	flat
+chippeakanno	ChIPpeakAnno 3.49.0	large	1	Linux	K562	baseline	ok	2	108.802, 106.459	107.63	107.63									0.3.1	2026-12-27T11:15:59	2026-12-27T11:18:18	flat
+chippeakanno	ChIPpeakAnno 3.49.0	large	1	Linux	K562	patched	ok	2	1.963, 1.960	1.961	1.961				55.435, 54.911	55.173	55.173	1.0	"{""counts_exact"":1.0,""cpu_per_wall_1t"":1.00031,""groups_exact"":1.0,""merged_exact"":1.0,""pairs_exact"":1.0,""schema_exact"":1.0,""sources_exact"":1.0}"	0.3.1	2026-12-27T11:16:19	2026-12-27T11:18:38	flat
+chippeakanno	ChIPpeakAnno 3.49.0	large	4	Linux	K562	baseline	ok	2	108.802, 106.459	107.63	107.63									0.3.1	2026-12-27T11:15:59	2026-12-27T11:18:18	flat
+chippeakanno	ChIPpeakAnno 3.49.0	large	4	Linux	K562	patched	ok	2	1.976, 1.963	1.97	1.97				55.054, 54.239	54.646	54.646	1.0		0.3.1	2026-12-27T11:19:01	2026-12-27T11:19:15	flat
+chippeakanno	ChIPpeakAnno 3.49.0	large	8	Linux	K562	baseline	ok	2	108.802, 106.459	107.63	107.63									0.3.1	2026-12-27T11:15:59	2026-12-27T11:18:18	flat
+chippeakanno	ChIPpeakAnno 3.49.0	large	8	Linux	K562	patched	ok	2	1.915, 1.985	1.95	1.95				56.803, 53.621	55.212	55.212	1.0		0.3.1	2026-12-27T11:19:37	2026-12-27T11:19:52	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_large	1	Linux	NHEK	baseline	ok	2	141.930, 141.515	141.722	141.722									0.3.1	2026-12-27T11:16:34	2026-12-27T11:19:27	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_large	1	Linux	NHEK	patched	ok	2	2.006, 1.954	1.98	1.98				70.761, 72.528	71.645	71.645	1.0	"{""counts_exact"":1.0,""cpu_per_wall_1t"":1.000052,""groups_exact"":1.0,""merged_exact"":1.0,""pairs_exact"":1.0,""schema_exact"":1.0,""sources_exact"":1.0}"	0.3.1	2026-12-27T11:16:54	2026-12-27T11:19:47	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_large	4	Linux	NHEK	baseline	ok	2	141.930, 141.515	141.722	141.722									0.3.1	2026-12-27T11:16:34	2026-12-27T11:19:27	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_large	4	Linux	NHEK	patched	ok	2	1.982, 1.958	1.97	1.97				71.601, 72.288	71.945	71.945	1.0		0.3.1	2026-12-27T11:20:08	2026-12-27T11:20:22	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_large	8	Linux	NHEK	baseline	ok	2	141.930, 141.515	141.722	141.722									0.3.1	2026-12-27T11:16:34	2026-12-27T11:19:27	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_large	8	Linux	NHEK	patched	ok	2	1.958, 1.894	1.926	1.926				72.473, 74.731	73.602	73.602	1.0		0.3.1	2026-12-27T11:20:43	2026-12-27T11:20:57	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_xlarge	1	Linux	H1hESC	baseline	ok	2	108.083, 107.828	107.955	107.955									0.3.1	2026-12-27T11:16:00	2026-12-27T11:18:20	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_xlarge	1	Linux	H1hESC	patched	ok	2	2.050, 2.016	2.033	2.033				52.721, 53.542	53.131	53.131	1.0	"{""counts_exact"":1.0,""cpu_per_wall_1t"":0.999907,""groups_exact"":1.0,""merged_exact"":1.0,""pairs_exact"":1.0,""schema_exact"":1.0,""sources_exact"":1.0}"	0.3.1	2026-12-27T11:16:20	2026-12-27T11:18:40	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_xlarge	4	Linux	H1hESC	baseline	ok	2	108.083, 107.828	107.955	107.955									0.3.1	2026-12-27T11:16:00	2026-12-27T11:18:20	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_xlarge	4	Linux	H1hESC	patched	ok	2	1.997, 1.985	1.991	1.991				54.111, 54.313	54.212	54.212	1.0		0.3.1	2026-12-27T11:19:02	2026-12-27T11:19:15	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_xlarge	8	Linux	H1hESC	baseline	ok	2	108.083, 107.828	107.955	107.955									0.3.1	2026-12-27T11:16:00	2026-12-27T11:18:20	flat
+chippeakanno	ChIPpeakAnno 3.49.0	ood_xlarge	8	Linux	H1hESC	patched	ok	2	1.958, 2.024	1.991	1.991				55.194, 53.263	54.228	54.228	1.0		0.3.1	2026-12-27T11:19:37	2026-12-27T11:19:51	flat

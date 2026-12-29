@@ -20,9 +20,9 @@ The package compiles C++ (Rcpp) kernels at install. This only really trips up **
 
 ```r
 library(autozyme)
-# autozyme 0.3.3: 32 patches available, 5 subsets -- autozyme::activate(<name>) to enable
+# autozyme 0.3.4: 38 patches available, 6 subsets -- autozyme::activate(<name>) to enable
 
-autozyme::activate("nichenetr")        # one patch, or a bundle like "scrna_core" / "phylogenetics"
+autozyme::activate("nichenetr")        # one patch, or a bundle like "scrna_core" / "epigenomics" / "phylogenetics"
 nichenetr::predict_ligand_activities(...)   # uses fast version transparently
 ```
 
@@ -35,7 +35,10 @@ implementation automatically** (correct result, just not accelerated). A few
 documented approximations are validated only at their stated configuration. Each
 patch ships its own `SCOPE.md` in its package directory
 (`inst/patches/<patch>/SCOPE.md`) documenting its supported scope and
-out-of-scope behavior.
+out-of-scope behavior. In particular, note that the `gsva` patch is strictly
+version-gated to archived Bioconductor snapshot `GSVA 2.7.28` with explicit
+`kcdf = "Gaussian"` on Unix (other `GSVA` releases and default `kcdf = "auto"`
+delegate unchanged to upstream `GSVA`; see `inst/patches/gsva/SCOPE.md`).
 
 ### Opt-out levels
 
@@ -126,7 +129,7 @@ autozyme::env_snapshot()                    # structured list for provenance / M
 [autozyme] activated nichenetr -> 1 target(s) in nichenetr 2.2.1.1
 ```
 
-In Methods: "We used autozyme v0.1.0 with the `nichenetr` patch (tested against nichenetr 2.2.1.1)."
+In Methods: "We used autozyme v0.3.4 with the `nichenetr` patch (tested against nichenetr 2.2.1.1)."
 
 ## License
 

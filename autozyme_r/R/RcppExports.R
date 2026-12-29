@@ -25,6 +25,10 @@ az_ace_reroot_joint <- function(s_lik_anc, s_nb_tip, s_nb_node, s_nl, s_e1, s_e2
     .Call(`_autozyme_az_ace_reroot_joint`, s_lik_anc, s_nb_tip, s_nb_node, s_nl, s_e1, s_e2, s_int_uidx, s_p_stack)
 }
 
+az_archr_exec <- function(op, args) {
+    .Call(`_autozyme_az_archr_exec`, op, args)
+}
+
 az_aucell_sparse_run <- function(p_sexp, i_sexp, x_sexp, n_genes_sexp, gs_ptr_sexp, gs_idx_sexp, set_sizes_sexp, inv_max_auc_sexp, T_sexp, n_threads_sexp) {
     .Call(`_autozyme_az_aucell_sparse_run`, p_sexp, i_sexp, x_sexp, n_genes_sexp, gs_ptr_sexp, gs_idx_sexp, set_sizes_sexp, inv_max_auc_sexp, T_sexp, n_threads_sexp)
 }
@@ -97,6 +101,10 @@ az_biogeobears_assemble_coo <- function(R_n_clado, R_y_anc, R_y_l, R_y_r, R_y_w,
     .Call(`_autozyme_az_biogeobears_assemble_coo`, R_n_clado, R_y_anc, R_y_l, R_y_r, R_y_w, R_y_scale, R_s_anc, R_s_l, R_s_r, R_s_w, R_s_scale, R_v_anc, R_v_l, R_v_r, R_v_w, R_v_scale, R_j_anc, R_j_l, R_j_r, R_j_w, R_j_scale)
 }
 
+az_bsseq_exec <- function(op, args) {
+    .Call(`_autozyme_az_bsseq_exec`, op, args)
+}
+
 az_caper_probe_symbols <- function(s_blas_path, s_lapack_path) {
     .Call(`_autozyme_az_caper_probe_symbols`, s_blas_path, s_lapack_path)
 }
@@ -147,6 +155,14 @@ cpp_outer_Pnull <- function(dataLavg_T, dataRavg_T, agonist_T, antagonist_T, nLR
 
 cpp_unified_inner <- function(boot_tensor, ngenes, ngroups, nboot, Lflat, Loff, Rflat, Roff, coAflat, coAoff, coIflat, coIoff, agflat, agoff, antflat, antoff, Pnull_arr, nLR_active, Kh, n) {
     .Call(`_autozyme_cpp_unified_inner`, boot_tensor, ngenes, ngroups, nboot, Lflat, Loff, Rflat, Roff, coAflat, coAoff, coIflat, coIoff, agflat, agoff, antflat, antoff, Pnull_arr, nLR_active, Kh, n)
+}
+
+az_chippeakanno_exec <- function(op, args) {
+    .Call(`_autozyme_az_chippeakanno_exec`, op, args)
+}
+
+az_cicero_exec <- function(op, args) {
+    .Call(`_autozyme_az_cicero_exec`, op, args)
 }
 
 az_corhmm_eval_dev <- function(s_ext, s_log_p, s_root_mode, s_root_p_num, s_order_test, s_lewis_asc_bias, s_n_threads) {
@@ -213,6 +229,10 @@ fastFgseaMultilevelBatchCpp <- function(groupES, pathwaySizes, eps_per_group, ra
     .Call(`_autozyme_fastFgseaMultilevelBatchCpp`, groupES, pathwaySizes, eps_per_group, ranks, sampleSize, seed, sign, nthreads)
 }
 
+az_figr_exec <- function(op, args) {
+    .Call(`_autozyme_az_figr_exec`, op, args)
+}
+
 count_sum_by_group_dgc <- function(x_sexp, groups, ngroups) {
     .Call(`_autozyme_count_sum_by_group_dgc`, x_sexp, groups, ngroups)
 }
@@ -267,6 +287,14 @@ az_geiger_lik_eval <- function(ext, s_pars, s_has_z0) {
 
 az_geiger_fit_batch <- function(ext, s_starts, s_methods, s_subplex_so) {
     .Call(`_autozyme_az_geiger_fit_batch`, ext, s_starts, s_methods, s_subplex_so)
+}
+
+gsva_kernel_cdf_quantile_cpp <- function(expr, max_knots) {
+    .Call(`_autozyme_gsva_kernel_cdf_quantile_cpp`, expr, max_knots)
+}
+
+gsva_score_dense_cpp <- function(ranks, gene_sets, max_diff, abs_ranking, tau) {
+    .Call(`_autozyme_gsva_score_dense_cpp`, ranks, gene_sets, max_diff, abs_ranking, tau)
 }
 
 fast_smooth_window_cpp <- function(data, window_length) {
