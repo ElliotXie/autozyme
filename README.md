@@ -10,10 +10,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/speedups_dark.svg">
-  <img alt="AutoZyme speedups across new v0.3.4 epigenomics, community, and v0.3.3 packages (1 CPU thread Linux) and core preprint library" src="docs/img/speedups_light.svg">
+  <img alt="AutoZyme speedups across Epigenomics (10), Community (2), Phylogenetics (11), Single-cell (9) on 1 CPU thread Linux, and core preprint library" src="docs/img/speedups_light.svg">
 </picture>
 
-**Left (new in v0.3.4 & v0.3.3 highlights):** Linux (Intel Xeon Gold 6448Y), **1 CPU thread**, median paired runs from each patch's `speedups_finalized.tsv` — every new patch is verified across **5 independent real datasets** (including 2 blind out-of-distribution cohorts) and independently audited in an isolated sandbox. **Right (core library, [preprint](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1) Figure 2):** Windows 11, AMD Ryzen 9 7950X, 4 threads, median of 3 runs; Seurat and Scanpy on 208k PBMCs, other tools on their representative benchmark data. Every speedup keeps outputs within the task's concordance check.
+**Left & top-right (v0.3.4 Epigenomics & Community + v0.3.3 Phylogenetics & Single-cell, 32 packages):** Linux (Intel Xeon Gold 6448Y), **1 CPU thread**, median paired runs from each patch's `speedups_finalized.tsv` — every package is verified across **5 independent real datasets** (including 2 blind out-of-distribution cohorts) and independently audited in an isolated sandbox. **Bottom-right (core library, [preprint](https://www.biorxiv.org/content/10.64898/2026.06.12.731250v1) Figure 2):** Windows 11, AMD Ryzen 9 7950X, 4 threads, median of 3 runs; Seurat and Scanpy on 208k PBMCs, other tools on their representative benchmark data. Every speedup keeps outputs within the task's concordance check.
 
 † The current release added its own speedup for this function. Measured against it: Seurat 6.0 `FindAllMarkers` 1.3× (1 thread) to 4× (8 threads), `RunPCA` 5.6–5.9×, `ScaleData` 2–4×, `FindVariableFeatures` 5.3–6.7×; Scanpy 1.13 `rank_genes_groups` 6–17× over its new illico backend, `pca` 1.8–6.8× over `covariance_eigh`, `highly_variable_genes` (`seurat_v3`, batch) 4.3–7.9× and `scale` 3.3–3.8× on one thread (merged upstream in `scverse/scanpy#4602`).
 
