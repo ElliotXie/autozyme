@@ -33,22 +33,62 @@ def _orig_hvg():
 
 
 if HAS_NUMBA:
+    @numba.njit(cache=True, boundscheck=False)
+    def _expm1_sums(data, indices, start, stop, acc):
+        """Add ``expm1(x)`` and its square to ``acc[2 * gene]``, ``acc[2 * gene + 1]``.
+
+        Works on short chunks with a branch-free expm1 the compiler can
+        vectorize: x = k * ln2 + r, a polynomial for expm1(r), and 2**k built
+        from its bits. The rounding trick needs strict float semantics, so this
+        must not be called from a fastmath function: numba passes that flag on.
+        """
+        n = 1024
+        r = np.empty(n, dtype=np.float64)
+        y = np.empty(n, dtype=np.float32)
+        t = np.empty(n, dtype=np.float64)
+        bits = t.view(np.int64)
+        round_ = 6755399441055744.0  # 1.5 * 2**52: adding it rounds to an integer
+        for lo in range(start, stop, n):
+            m = min(n, stop - lo)
+            for i in range(m):
+                x = np.float64(data[lo + i])
+                x = 700.0 if x > 700.0 else x
+                x = -700.0 if x < -700.0 else x
+                k = x * 1.4426950408889634 + round_
+                t[i] = k
+                r[i] = x - (k - round_) * 0.6931471805599453
+            for i in range(m):
+                bits[i] = (bits[i] + 1023) << 52
+            for i in range(m):
+                z = r[i]
+                p = z * (1.0 + z * (1 / 2 + z * (1 / 6 + z * (1 / 24 + z * (1 / 120 + z * (
+                    1 / 720 + z * (1 / 5040 + z * (1 / 40320 + z * (1 / 362880)))))))))
+                y[i] = np.float32(p * t[i] + (t[i] - 1.0))
+            for i in range(m):
+                j = 2 * indices[lo + i]
+                v = np.float64(y[i])
+                acc[j] += v
+                acc[j + 1] += v * v
+
+    @numba.njit(cache=True, boundscheck=False, parallel=True)
+    def _expm1_col_sums(data, indices, start, stop, n_cols):
+        # Fixed blocks, so the sums do not depend on the thread count.
+        nnz = stop - start
+        n_blocks = min(64, nnz // 262144 + 1)
+        acc = np.zeros((n_blocks, 2 * n_cols), dtype=np.float64)
+        for b in prange(n_blocks):
+            _expm1_sums(data, indices, start + b * nnz // n_blocks,
+                        start + (b + 1) * nnz // n_blocks, acc[b])
+        total = np.zeros(2 * n_cols, dtype=np.float64)
+        for b in range(n_blocks):
+            total += acc[b]
+        return total
+
     @numba.njit(cache=True,
                 fastmath={'afn', 'reassoc', 'contract', 'arcp'},
-                boundscheck=False, parallel=True)
-    def _hvg_one_pass(data, indices, indptr, n_cols, n_rows, n_bins, n_threads):
-        """Single-pass per-column sum + sum-of-squares; closed-form variance."""
-
-        local_sum = np.zeros((n_threads, n_cols), dtype=np.float64)
-        local_sumsq = np.zeros((n_threads, n_cols), dtype=np.float64)
-
-        for row in prange(n_rows):
-            tid = numba.get_thread_id()
-            for i in range(indptr[row], indptr[row + 1]):
-                j = indices[i]
-                x = np.float64(np.expm1(data[i]))
-                local_sum[tid, j] += x
-                local_sumsq[tid, j] += x * x
+                boundscheck=False)
+    def _hvg_stats(sums, n_cols, n_rows, n_bins):
+        """Mean, dispersion and binned z-score from ``_expm1_col_sums``."""
 
         inv_n = 1.0 / n_rows
         inv_n1 = 1.0 / (n_rows - 1.0)
@@ -59,11 +99,8 @@ if HAS_NUMBA:
         ml_max = -np.inf
 
         for j in range(n_cols):
-            s = 0.0
-            ss = 0.0
-            for t in range(n_threads):
-                s += local_sum[t, j]
-                ss += local_sumsq[t, j]
+            s = sums[2 * j]
+            ss = sums[2 * j + 1]
             m = s * inv_n
             if m == 0.0:
                 m = 1e-12
@@ -135,9 +172,8 @@ if HAS_NUMBA:
     # Warmup with non-degenerate data so the first user call doesn't pay JIT.
     _wd = np.array([0.5, 1.0, 0.3, 0.8, 1.5, 0.2], dtype=np.float32)
     _wi = np.array([0, 1, 2, 0, 1, 2], dtype=np.int32)
-    _wp = np.array([0, 3, 6], dtype=np.int32)
-    _hvg_one_pass(_wd, _wi, _wp, 3, 2, 20, 1)
-    del _wd, _wi, _wp
+    _hvg_stats(_expm1_col_sums(_wd, _wi, 0, 6, 3), 3, 2, 20)
+    del _wd, _wi
 
     @numba.njit(cache=True, boundscheck=False, parallel=True)
     def _v3_batch_mean_var(
@@ -266,11 +302,8 @@ def _fast_hvg_seurat(adata, *, n_top_genes=None, n_bins=20,
             x = x.tocsr()
         if x.dtype != np.float32:
             x = x.astype(np.float32)
-        n_threads = numba.get_num_threads()
-        mean, dispersion, disp_norm = _hvg_one_pass(
-            x.data, x.indices, x.indptr,
-            x.shape[1], x.shape[0], n_bins, n_threads,
-        )
+        sums = _expm1_col_sums(x.data, x.indices, int(x.indptr[0]), int(x.indptr[-1]), x.shape[1])
+        mean, dispersion, disp_norm = _hvg_stats(sums, x.shape[1], x.shape[0], n_bins)
     else:
         # Dense input: rare; fall back to upstream so we don't reimplement it.
         return _orig_hvg()(

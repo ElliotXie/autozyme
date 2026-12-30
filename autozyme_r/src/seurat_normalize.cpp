@@ -1,7 +1,8 @@
-// seurat_normalize.cpp — Parallel in-place LogNormalize for dgCMatrix.
+// seurat_normalize.cpp — Parallel LogNormalize for the @x/@p slots of a dgCMatrix.
 // Ported from seurat-zyme (turbo_normalize.cpp). Used by the Seurat patch in
 // inst/patches/seurat.R to replace Seurat::NormalizeData.Seurat.
 #include <Rcpp.h>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #ifdef _OPENMP
@@ -29,29 +30,39 @@ inline double seurat_fast_log1p(double x) {
     return seurat_fast_log(1.0 + x);
 }
 
+// Returns the normalized values in a new vector; `x` is only read. Writing the
+// output inside the parallel loop avoids a serial copy of @x beforehand.
+// Columns whose sum is not positive are copied unchanged.
 // [[Rcpp::export]]
-void seurat_log_normalize_dgc(S4 mat, double scale_factor, int grain_size = 100) {
-  NumericVector x = mat.slot("x");
-  IntegerVector p = mat.slot("p");
-  int ncol = p.size() - 1;
-  double* xptr = REAL(x);
-  int* pptr = INTEGER(p);
+NumericVector seurat_log_normalize_x(NumericVector x, IntegerVector p,
+                                     double scale_factor, int grain_size = 100) {
+  const R_xlen_t n = x.size();
+  const int ncol = p.size() - 1;
+  NumericVector out(no_init(n));
+  const double* in = REAL(x);
+  const int* pptr = INTEGER(p);
+  double* res = REAL(out);
 
   #ifdef _OPENMP
   #pragma omp parallel for schedule(dynamic, grain_size)
   #endif
   for (int j = 0; j < ncol; j++) {
-    int s = pptr[j];
-    int e = pptr[j + 1];
+    const int s = pptr[j];
+    const int e = pptr[j + 1];
     double col_sum = 0.0;
     for (int idx = s; idx < e; idx++) {
-      col_sum += xptr[idx];
+      col_sum += in[idx];
     }
     if (col_sum > 0.0) {
-      double factor = scale_factor / col_sum;
+      const double factor = scale_factor / col_sum;
       for (int idx = s; idx < e; idx++) {
-        xptr[idx] = seurat_fast_log1p(xptr[idx] * factor);
+        res[idx] = seurat_fast_log1p(in[idx] * factor);
       }
+    } else {
+      std::copy(in + s, in + e, res + s);
     }
   }
+  // @x may be longer than p[ncol]; keep the unused tail defined.
+  std::copy(in + pptr[ncol], in + n, res + pptr[ncol]);
+  return out;
 }

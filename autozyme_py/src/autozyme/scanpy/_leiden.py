@@ -273,18 +273,38 @@ def _build_simple_graph(adjacency, use_weights=True):
 
 
 def _import_set_igraph_random_state():
-    """Locate scanpy's ``set_igraph_random_state`` across scanpy versions.
+    """Locate scanpy's igraph seeding context manager across scanpy versions.
 
-    scanpy >= 1.11.x exposes it from the ``scanpy._utils.random`` submodule;
-    scanpy <= 1.11.0 defines it directly in ``scanpy._utils``. Hard-importing
-    only the newer path crashed on 1.11.0 with
-    ``ModuleNotFoundError: No module named 'scanpy._utils.random'``.
+    scanpy <= 1.11.0 defines ``set_igraph_random_state`` in ``scanpy._utils``,
+    1.11.x and 1.12.x in ``scanpy._utils.random``. scanpy 1.13 replaced it with
+    ``_set_igraph_rng``, which draws the same numbers when given a ``_LegacyRng``.
     """
     try:
         from scanpy._utils.random import set_igraph_random_state
-    except ModuleNotFoundError:
+        return set_igraph_random_state
+    except ImportError:
+        pass
+    try:
+        from scanpy._utils.random import _LegacyRng, _set_igraph_rng
+    except ImportError:
         from scanpy._utils import set_igraph_random_state
-    return set_igraph_random_state
+        return set_igraph_random_state
+    return lambda random_state: _set_igraph_rng(_LegacyRng(random_state))
+
+
+def _choose_graph(adata, obsp, neighbors_key):
+    """The connectivities to cluster; scanpy 1.13 removed its own helper."""
+    from scanpy import _utils as sc_utils
+    if hasattr(sc_utils, "_choose_graph"):
+        return sc_utils._choose_graph(adata, obsp, neighbors_key)
+    if obsp is not None and neighbors_key is not None:
+        raise ValueError("You can't specify both obsp, neighbors_key. Please select only one.")
+    if obsp is not None:
+        return adata.obsp[obsp]
+    neighbors = sc_utils.NeighborsView(adata, neighbors_key)
+    if "connectivities" not in neighbors:
+        raise ValueError("You need to run `pp.neighbors` first to compute a neighborhood graph.")
+    return neighbors["connectivities"]
 
 
 def _run_leiden_direct(g, random_state, clustering_args):
@@ -373,7 +393,6 @@ def fast_leiden(
         )
 
     from natsort import natsorted
-    from scanpy import _utils as sc_utils
 
     adata_out = adata.copy() if copy else adata
 
@@ -394,7 +413,7 @@ def fast_leiden(
         )
 
     if adjacency is None:
-        adjacency = sc_utils._choose_graph(adata_out, obsp, neighbors_key)
+        adjacency = _choose_graph(adata_out, obsp, neighbors_key)
     g = _build_simple_graph(adjacency, use_weights=use_weights)
 
     # Cap iterations at 2 (matches scanpy's recommended igraph default).

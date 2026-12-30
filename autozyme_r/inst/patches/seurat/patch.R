@@ -108,24 +108,24 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
     }
 
     data_mat <- counts
-    data_mat@x <- counts@x + 0  # deep copy @x; @i / @p stay shared (read-only)
     # scBLAS opt-in gate (Phase 5 integration). Default OFF preserves the
     # existing path bit-for-bit. Set AUTOZYME_SCBLAS_SPARSE_LOG1P=1 (or the
     # patch-scoped AUTOZYME_SEURAT_NORMALIZE_SCBLAS_SPARSE_LOG1P=1) to route
     # this normalization step through scblasR::sparse_log1p_normalize.
     # To revert: delete this `if/else` block and keep the bare call to
-    # `seurat_log_normalize_dgc(data_mat, scale.factor, 100L)`.
+    # `seurat_log_normalize_x(counts@x, counts@p, scale.factor, 100L)`.
     if (.az_feature_enabled("scblas_sparse_log1p",
                              patch = "seurat_normalize", default = FALSE) &&
         requireNamespace("scblasR", quietly = TRUE)) {
+      data_mat@x <- counts@x + 0  # normalized in place, so copy @x first
       tryCatch(
         scblasR::sparse_log1p_normalize(data_mat, scale = scale.factor,
                                          clone = FALSE, threads = 0L),
-        error = function(e) seurat_log_normalize_dgc(data_mat,
-                                                       scale.factor, 100L)
+        error = function(e) data_mat@x <<- seurat_log_normalize_x(
+          counts@x, counts@p, scale.factor, 100L)
       )
     } else {
-      seurat_log_normalize_dgc(data_mat, scale.factor, 100L)
+      data_mat@x <- seurat_log_normalize_x(counts@x, counts@p, scale.factor, 100L)
     }
     layers[["data"]] <- data_mat
     methods::slot(assay_obj, "layers") <- layers
@@ -1383,8 +1383,16 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
 
   fast_RunCCA_default <- function(object1, object2, standardize = TRUE,
                                    num.cc = 20, seed.use = 42, verbose = FALSE,
-                                   zyme = TRUE, turbo = NULL, ...) {
+                                   zyme = TRUE, turbo = NULL,
+                                   svd.method = NULL, ...) {
     zyme <- .seurat_zyme_flag(zyme, turbo)
+    # Seurat >= 5.6 has svd.method (NULL by default); an explicit choice goes upstream.
+    if (!is.null(svd.method)) {
+      return(.seurat_orig_RunCCA_default(
+        object1 = object1, object2 = object2, standardize = standardize,
+        num.cc = num.cc, seed.use = seed.use, svd.method = svd.method,
+        verbose = verbose, ...))
+    }
     if (!isTRUE(zyme)) {
       return(.seurat_orig_RunCCA_default(
         object1 = object1, object2 = object2, standardize = standardize,
@@ -1399,8 +1407,25 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
     if (inherits(object1, "sparseMatrix")) object1 <- as.matrix(object1)
     if (inherits(object2, "sparseMatrix")) object2 <- as.matrix(object2)
 
-    # Native, Python-free CCA SVD: form A = X1^T X2 on a fast BLAS + irlba Krylov
-    # top-k. Matches scipy svds; falls through to scipy on error / no BLAS / no
+    # Native CCA SVD. With at least as many cell pairs as feature pairs, take the
+    # top-k SVD through the feature x feature Grams, so the cell x cell matrix is
+    # never formed. Falls through to the dense path below on any error.
+    if (.seurat_native_ok() &&
+        as.numeric(nrow(object1))^2 <= as.numeric(ncol(object1)) * ncol(object2)) {
+      .gram_res <- tryCatch({
+        storage.mode(object1) <- "double"; storage.mode(object2) <- "double"
+        sv <- native_cca_svd(object1, object2, as.integer(num.cc))
+        cca.data <- rbind(sv$u, sv$v)
+        colnames(cca.data) <- paste0("CC", seq_len(ncol(cca.data)))
+        rownames(cca.data) <- c(cells1, cells2)
+        neg <- cca.data[1, ] < 0
+        cca.data[, neg] <- -cca.data[, neg, drop = FALSE]
+        list(ccv = cca.data, d = as.numeric(sv$d))
+      }, error = function(e) NULL)
+      if (!is.null(.gram_res)) return(.gram_res)
+    }
+
+    # Otherwise form A = X1^T X2 on a fast BLAS + irlba Krylov top-k. Matches scipy svds; falls through to scipy on error / no BLAS / no
     # irlba. object1/object2 are already standardized above. The `mult` hook
     # routes every matvec / matmat in irlba's Krylov loop through the same fast
     # BLAS we used to form A (via native_matmul, dgemv fast path for the
@@ -1480,8 +1505,17 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
                                   compute.gene.loadings = TRUE,
                                   add.cell.id1 = NULL, add.cell.id2 = NULL,
                                   verbose = TRUE,
-                                  zyme = TRUE, turbo = NULL, ...) {
+                                  zyme = TRUE, turbo = NULL,
+                                  svd.method = NULL, ...) {
     zyme <- .seurat_zyme_flag(zyme, turbo)
+    if (!is.null(svd.method)) {
+      return(with_disabled(.seurat_orig_RunCCA_Seurat(
+        object1 = object1, object2 = object2, assay1 = assay1, assay2 = assay2,
+        num.cc = num.cc, features = features, renormalize = renormalize,
+        rescale = rescale, compute.gene.loadings = compute.gene.loadings,
+        add.cell.id1 = add.cell.id1, add.cell.id2 = add.cell.id2,
+        svd.method = svd.method, verbose = verbose, ...)))
+    }
     # Scope guard (additive): the fast CCA path is validated only for the
     # default renormalize=FALSE / rescale=FALSE / compute.gene.loadings=TRUE
     # combination (what IntegrateLayers uses). Any deviation, which the fast
@@ -1552,10 +1586,22 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
                                            k.score = 30, max.features = 200,
                                            nn.method = "annoy",
                                            n.trees = 50, eps = 0, verbose = TRUE,
-                                           zyme = TRUE, turbo = NULL) {
+                                           zyme = TRUE, turbo = NULL,
+                                           svd.method = NULL) {
     # Keep the upstream default n.trees=50. Users can still explicitly pass a
     # smaller value such as 10 for speed; we must not silently change it.
     zyme <- .seurat_zyme_flag(zyme, turbo)
+    if (!is.null(svd.method)) {
+      return(with_disabled(.seurat_orig_FindIntegrationAnchors(
+        object.list = object.list, assay = assay, reference = reference,
+        anchor.features = anchor.features, scale = scale,
+        normalization.method = normalization.method,
+        sct.clip.range = sct.clip.range, reduction = reduction,
+        l2.norm = l2.norm, dims = dims, k.anchor = k.anchor,
+        k.filter = k.filter, k.score = k.score, max.features = max.features,
+        nn.method = nn.method, n.trees = n.trees, eps = eps,
+        svd.method = svd.method, verbose = verbose)))
+    }
     if (!isTRUE(zyme)) {
       # internally calls RunCCA / ScaleData / FindAnchors (all patched).
       return(with_disabled(.seurat_orig_FindIntegrationAnchors(

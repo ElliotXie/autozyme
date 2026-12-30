@@ -97,3 +97,26 @@ test_that("RunCCA exercises a fast path (native or scipy) and not upstream svd",
   }
   expect_true("cca" %in% SeuratObject::Reductions(patched))
 })
+
+test_that("native_cca_svd matches the exact SVD of the cross-product", {
+  skip_if_not(isTRUE(autozyme:::native_pca_available()), "no native BLAS")
+  set.seed(3)
+  for (n in list(c(150L, 130L), c(25L, 140L))) {
+    x <- matrix(stats::rnorm(80 * n[1]), 80); y <- matrix(stats::rnorm(80 * n[2]), 80)
+    r <- autozyme:::native_cca_svd(x, y, 20L)
+    e <- svd(crossprod(x, y), 20, 20)
+    expect_equal(as.numeric(r$d), e$d[1:20], tolerance = 1e-8)
+    expect_equal(abs(colSums(r$u * e$u)), rep(1, 20), tolerance = 1e-6)
+    expect_equal(abs(colSums(r$v * e$v)), rep(1, 20), tolerance = 1e-6)
+  }
+})
+
+test_that("an explicit svd.method goes to Seurat", {
+  .skip_if_no_seurat()
+  skip_if_not(utils::packageVersion("Seurat") >= "5.6.0", "svd.method is new in Seurat 5.6")
+  set.seed(1)
+  x <- matrix(stats::rnorm(160 * 64), 160, dimnames = list(NULL, paste0("a", 1:64)))
+  y <- matrix(stats::rnorm(160 * 60), 160, dimnames = list(NULL, paste0("b", 1:60)))
+  expect_equal(Seurat::RunCCA(x, y, num.cc = 5, svd.method = "irlba"),
+               Seurat::RunCCA(x, y, num.cc = 5, svd.method = "irlba", zyme = FALSE))
+})

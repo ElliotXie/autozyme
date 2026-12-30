@@ -17,7 +17,9 @@
 //
 // PCA: Gram G = X X^T (dsyrk) -> top-npcs eig (dsyevr, partial) -> embeddings
 //      X^T V (dgemm). Bit-identical to the scipy Gram+eigh path up to sign.
-// CCA: form A = X1^T X2 (dgemm); the truncated top-k SVD is done by irlba in R.
+// CCA: top-k SVD of A = X1^T X2 through the two feature x feature Grams, without
+//      forming the cell x cell matrix A (native_cca_svd). When A is the smaller
+//      matrix, A is formed (dgemm) and irlba in R does the SVD.
 
 // [[Rcpp::depends(RcppArmadillo)]]
 #include <RcppArmadillo.h>
@@ -164,7 +166,87 @@ List native_pca_run(const arma::mat& X, int npcs, bool weight_by_var = true) {
   return List::create(_["embeddings"]=emb, _["loadings"]=V, _["sdev"]=sdev, _["eigvals"]=ev);
 }
 
-// CCA cross-product A = X1^T X2 (cells1 x cells2) via dgemm. The truncated
+// Top-k SVD of A = X1^T X2 (cells1 x cells2) without forming A.
+//
+// Right singular vectors with a nonzero singular value lie in the row space of
+// X2, so write v = X2^T y. With G1 = X1 X1^T and G2 = X2 X2^T (features x
+// features), A^T A v = X2^T (G1 G2 y), and |v|^2 = y^T G2 y. G1 G2 is
+// self-adjoint in that inner product, so Lanczos on G1 G2 (full
+// reorthogonalization) gives the exact leading triplets of A:
+//   d = sqrt(theta), V = X2^T Y, U = A V / d = X1^T (G2 Y) / d.
+// The start vector uses R's RNG. Errors out if it has not converged, and the
+// caller falls back to the dense path.
+// [[Rcpp::export]]
+List native_cca_svd(const arma::mat& X1, const arma::mat& X2, int k,
+                    double tol = 1e-10, int maxit = 600) {
+  Backend* be = resolve();
+  if (!be || !be->gemv) stop("native_cca_svd: no fast BLAS backend");
+  const int f = X1.n_rows, n1 = X1.n_cols, n2 = X2.n_cols;
+  if ((int)X2.n_rows != f) stop("native_cca_svd: feature counts differ");
+  const int rank = std::min(f, std::min(n1, n2));
+  if (k < 1 || k > rank) stop("native_cca_svd: k out of range");
+  maxit = std::min(std::max(maxit, k), rank + 5);           // the start vector can add a dimension
+
+  arma::mat G1(f, f, arma::fill::zeros), G2(f, f, arma::fill::zeros);
+  be->syrk(CblasColMajor, CblasLower, CblasNoTrans, f, n1, 1.0, X1.memptr(), f, 0.0, G1.memptr(), f);
+  be->syrk(CblasColMajor, CblasLower, CblasNoTrans, f, n2, 1.0, X2.memptr(), f, 0.0, G2.memptr(), f);
+  G1 = arma::symmatl(G1); G2 = arma::symmatl(G2);
+  auto mv = [&](int trans, int m, int n, double alpha, const double* A, const double* x,
+                double beta, double* y) {
+    be->gemv(CblasColMajor, trans, m, n, alpha, A, f, x, 1, beta, y, 1);
+  };
+
+  arma::mat Y(f, maxit), Z(f, maxit);                       // basis and G2 * basis
+  arma::vec w = as<arma::vec>(Rcpp::rnorm(f)), z(f), c(maxit), alpha(maxit), beta(maxit);
+  arma::vec theta; arma::mat S;
+  mv(CblasNoTrans, f, f, 1.0, G2.memptr(), w.memptr(), 0.0, z.memptr());
+  double b = std::sqrt(std::max(0.0, arma::dot(w, z)));
+  if (!(b > 0)) stop("native_cca_svd: zero matrix");
+  int m = 0; bool done = false; double scale = 0;
+  while (m < maxit && !done) {
+    Y.col(m) = w / b; Z.col(m) = z / b; ++m;
+    mv(CblasNoTrans, f, f, 1.0, G1.memptr(), Z.colptr(m - 1), 0.0, w.memptr());
+    alpha(m - 1) = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+      mv(CblasTrans, f, m, 1.0, Z.memptr(), w.memptr(), 0.0, c.memptr());
+      mv(CblasNoTrans, f, m, -1.0, Y.memptr(), c.memptr(), 1.0, w.memptr());
+      alpha(m - 1) += c(m - 1);
+    }
+    mv(CblasNoTrans, f, f, 1.0, G2.memptr(), w.memptr(), 0.0, z.memptr());
+    b = std::sqrt(std::max(0.0, arma::dot(w, z)));
+    beta(m - 1) = b;
+    scale = std::max(scale, std::max(alpha(m - 1), b));
+    const bool exhausted = b <= 1e-11 * scale;
+    if (exhausted || m == maxit || (m >= k + 10 && m % 10 == 0)) {
+      Rcpp::checkUserInterrupt();
+      arma::mat T = arma::diagmat(alpha.head(m));
+      for (int i = 0; i + 1 < m; ++i) T(i, i + 1) = T(i + 1, i) = beta(i);
+      if (!arma::eig_sym(theta, S, T)) stop("native_cca_svd: eigen step failed");
+      done = m >= k;                                        // theta is ascending
+      for (int j = 0; done && j < k; ++j)
+        done = b * std::abs(S(m - 1, m - 1 - j)) <= tol * theta(m - 1);
+      if (exhausted && !done) stop("native_cca_svd: rank below k");
+    }
+  }
+  if (!done) stop("native_cca_svd: not converged in %d steps", m);
+
+  arma::mat Sk(m, k); arma::vec d(k);
+  for (int j = 0; j < k; ++j) {
+    const double t = theta(m - 1 - j);
+    if (!(t > 1e-14 * theta(m - 1))) stop("native_cca_svd: rank below k");
+    d(j) = std::sqrt(t); Sk.col(j) = S.col(m - 1 - j);
+  }
+  arma::mat YS(f, k), ZS(f, k), U(n1, k), V(n2, k);
+  be->gemm(CblasColMajor, CblasNoTrans, CblasNoTrans, f, k, m, 1.0, Y.memptr(), f, Sk.memptr(), m, 0.0, YS.memptr(), f);
+  be->gemm(CblasColMajor, CblasNoTrans, CblasNoTrans, f, k, m, 1.0, Z.memptr(), f, Sk.memptr(), m, 0.0, ZS.memptr(), f);
+  be->gemm(CblasColMajor, CblasTrans, CblasNoTrans, n2, k, f, 1.0, X2.memptr(), f, YS.memptr(), f, 0.0, V.memptr(), n2);
+  be->gemm(CblasColMajor, CblasTrans, CblasNoTrans, n1, k, f, 1.0, X1.memptr(), f, ZS.memptr(), f, 0.0, U.memptr(), n1);
+  U.each_row() /= d.t();
+  return List::create(_["u"] = U, _["v"] = V, _["d"] = d, _["steps"] = m);
+}
+
+// CCA cross-product A = X1^T X2 (cells1 x cells2) via dgemm. Used when A is
+// smaller than the feature x feature Grams. The truncated
 // top-k SVD is computed by irlba in R (native_RunCCA in patch.R).
 // [[Rcpp::export]]
 arma::mat native_cca_formA(const arma::mat& X1, const arma::mat& X2) {

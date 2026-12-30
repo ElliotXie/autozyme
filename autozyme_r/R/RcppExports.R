@@ -369,6 +369,10 @@ native_pca_run <- function(X, npcs, weight_by_var = TRUE) {
     .Call(`_autozyme_native_pca_run`, X, npcs, weight_by_var)
 }
 
+native_cca_svd <- function(X1, X2, k, tol = 1e-10, maxit = 600L) {
+    .Call(`_autozyme_native_cca_svd`, X1, X2, k, tol, maxit)
+}
+
 native_cca_formA <- function(X1, X2) {
     .Call(`_autozyme_native_cca_formA`, X1, X2)
 }
@@ -517,8 +521,8 @@ seurat_exact_knn_f32 <- function(data, k, n_threads) {
     .Call(`_autozyme_seurat_exact_knn_f32`, data, k, n_threads)
 }
 
-seurat_log_normalize_dgc <- function(mat, scale_factor, grain_size = 100L) {
-    invisible(.Call(`_autozyme_seurat_log_normalize_dgc`, mat, scale_factor, grain_size))
+seurat_log_normalize_x <- function(x, p, scale_factor, grain_size = 100L) {
+    .Call(`_autozyme_seurat_log_normalize_x`, x, p, scale_factor, grain_size)
 }
 
 az_runumap_knn_cpp <- function(X, k, n_trees, n_iters, leaf_size, seed, n_threads) {

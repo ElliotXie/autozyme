@@ -1416,6 +1416,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// native_cca_svd
+List native_cca_svd(const arma::mat& X1, const arma::mat& X2, int k, double tol, int maxit);
+RcppExport SEXP _autozyme_native_cca_svd(SEXP X1SEXP, SEXP X2SEXP, SEXP kSEXP, SEXP tolSEXP, SEXP maxitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type X1(X1SEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type X2(X2SEXP);
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    rcpp_result_gen = Rcpp::wrap(native_cca_svd(X1, X2, k, tol, maxit));
+    return rcpp_result_gen;
+END_RCPP
+}
 // native_cca_formA
 arma::mat native_cca_formA(const arma::mat& X1, const arma::mat& X2);
 RcppExport SEXP _autozyme_native_cca_formA(SEXP X1SEXP, SEXP X2SEXP) {
@@ -2008,16 +2023,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// seurat_log_normalize_dgc
-void seurat_log_normalize_dgc(S4 mat, double scale_factor, int grain_size);
-RcppExport SEXP _autozyme_seurat_log_normalize_dgc(SEXP matSEXP, SEXP scale_factorSEXP, SEXP grain_sizeSEXP) {
+// seurat_log_normalize_x
+NumericVector seurat_log_normalize_x(NumericVector x, IntegerVector p, double scale_factor, int grain_size);
+RcppExport SEXP _autozyme_seurat_log_normalize_x(SEXP xSEXP, SEXP pSEXP, SEXP scale_factorSEXP, SEXP grain_sizeSEXP) {
 BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< S4 >::type mat(matSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type p(pSEXP);
     Rcpp::traits::input_parameter< double >::type scale_factor(scale_factorSEXP);
     Rcpp::traits::input_parameter< int >::type grain_size(grain_sizeSEXP);
-    seurat_log_normalize_dgc(mat, scale_factor, grain_size);
-    return R_NilValue;
+    rcpp_result_gen = Rcpp::wrap(seurat_log_normalize_x(x, p, scale_factor, grain_size));
+    return rcpp_result_gen;
 END_RCPP
 }
 // az_runumap_knn_cpp
@@ -2468,6 +2485,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_az_blas_info", (DL_FUNC) &_autozyme_az_blas_info, 1},
     {"_autozyme_native_pca_available", (DL_FUNC) &_autozyme_native_pca_available, 0},
     {"_autozyme_native_pca_run", (DL_FUNC) &_autozyme_native_pca_run, 3},
+    {"_autozyme_native_cca_svd", (DL_FUNC) &_autozyme_native_cca_svd, 5},
     {"_autozyme_native_cca_formA", (DL_FUNC) &_autozyme_native_cca_formA, 2},
     {"_autozyme_native_matmul", (DL_FUNC) &_autozyme_native_matmul, 2},
     {"_autozyme_az_phytools_probe_symbols", (DL_FUNC) &_autozyme_az_phytools_probe_symbols, 2},
@@ -2505,7 +2523,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_autozyme_parallel_all_in_one_dgc", (DL_FUNC) &_autozyme_parallel_all_in_one_dgc, 3},
     {"_autozyme_turbo_annoy_build_search", (DL_FUNC) &_autozyme_turbo_annoy_build_search, 4},
     {"_autozyme_seurat_exact_knn_f32", (DL_FUNC) &_autozyme_seurat_exact_knn_f32, 3},
-    {"_autozyme_seurat_log_normalize_dgc", (DL_FUNC) &_autozyme_seurat_log_normalize_dgc, 3},
+    {"_autozyme_seurat_log_normalize_x", (DL_FUNC) &_autozyme_seurat_log_normalize_x, 4},
     {"_autozyme_az_runumap_knn_cpp", (DL_FUNC) &_autozyme_az_runumap_knn_cpp, 7},
     {"_autozyme_az_runumap_layout_cpp", (DL_FUNC) &_autozyme_az_runumap_layout_cpp, 12},
     {"_autozyme_turbo_scale_sparse_full", (DL_FUNC) &_autozyme_turbo_scale_sparse_full, 3},
