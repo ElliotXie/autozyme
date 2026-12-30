@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use AutoZyme, please cite it as below."
 title: "AutoZyme: Autonomous CPU-side acceleration of scientific computing software"
 type: software
-version: 0.3.7
+version: 0.3.8
 authors:
   - given-names: Elliot
     family-names: Xie

@@ -1538,7 +1538,10 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
                                   add.cell.id1 = NULL, add.cell.id2 = NULL,
                                   verbose = TRUE,
                                   zyme = TRUE, turbo = NULL,
-                                  svd.method = NULL, ...) {
+                                  svd.method = NULL, .embeddings.only = FALSE,
+                                  ...) {
+    # .embeddings.only: set by fast_FindIntegrationAnchors, which reads nothing
+    # but the CCA embedding, to skip merging `data` and projecting loadings.
     zyme <- .seurat_zyme_flag(zyme, turbo)
     if (!is.null(svd.method)) {
       return(with_disabled(.seurat_orig_RunCCA_Seurat(
@@ -1589,7 +1592,7 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
                                    verbose = FALSE)
 
     combined.object <- merge(x = object1, y = object2,
-                              merge.data = FALSE, ...)
+                              merge.data = !.embeddings.only, ...)
     rownames(cca.results$ccv) <- SeuratObject::Cells(combined.object)
     colnames(data1) <- SeuratObject::Cells(combined.object)[1:ncol(data1)]
     colnames(data2) <- SeuratObject::Cells(combined.object)[
@@ -1601,6 +1604,11 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
       combined.object)
     combined.object <- SeuratObject::SetAssayData(
       combined.object, new.data = cbind(data1, data2), layer = "scale.data")
+    if (!.embeddings.only) {
+      combined.object <- Seurat::ProjectDim(
+        object = combined.object, reduction = "cca", verbose = FALSE,
+        overwrite = TRUE)
+    }
     combined.object
   }
 
@@ -1648,6 +1656,22 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
     }
     normalization.method <- match.arg(normalization.method)
     reduction <- match.arg(reduction)
+    # The fast path covers what CCAIntegration asks for: all pairs, CCA, no
+    # anchor filtering, and SCT input that is already prepared. Anything else
+    # runs Seurat's own loop, which still uses the fast RunCCA underneath.
+    if (reduction != "cca" || !is.null(reference) || !is.na(k.filter) ||
+        (normalization.method == "SCT" &&
+           (isTRUE(scale) || is.numeric(anchor.features)))) {
+      return(.seurat_orig_FindIntegrationAnchors(
+        object.list = object.list, assay = assay, reference = reference,
+        anchor.features = anchor.features, scale = scale,
+        normalization.method = normalization.method,
+        sct.clip.range = sct.clip.range, reduction = reduction,
+        l2.norm = l2.norm, dims = dims, k.anchor = k.anchor,
+        k.filter = k.filter, k.score = k.score, max.features = max.features,
+        nn.method = nn.method, n.trees = n.trees, eps = eps,
+        verbose = verbose))
+    }
     if (is.null(assay)) assay <- sapply(object.list, SeuratObject::DefaultAssay)
     object.list <- lapply(object.list, function(obj) {
       methods::slot(obj, "tools")$Integration <- NULL; obj
@@ -1686,7 +1710,8 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
         object1 = o1, object2 = o2,
         assay1 = "ToIntegrate", assay2 = "ToIntegrate",
         features = anchor.features, num.cc = max(dims),
-        renormalize = FALSE, rescale = FALSE, verbose = FALSE)
+        renormalize = FALSE, rescale = FALSE, verbose = FALSE,
+        .embeddings.only = TRUE)
       if (l2.norm) {
         object.pair <- Seurat::L2Dim(object = object.pair,
                                       reduction = reduction)

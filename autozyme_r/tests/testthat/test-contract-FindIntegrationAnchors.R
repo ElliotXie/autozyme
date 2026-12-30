@@ -69,3 +69,47 @@ test_that("FindIntegrationAnchors zyme=FALSE returns same anchor set class", {
   expect_s4_class(patched, "IntegrationAnchorSet")
   expect_s4_class(vanilla, "IntegrationAnchorSet")
 })
+
+# Regression (2026-12-30): the fast path only covers CCAIntegration's call.
+# Other options used to fail, or ignore `reference`, instead of going to Seurat.
+
+.anchor_pairs <- function(...) {
+  a <- suppressWarnings(suppressMessages(Seurat::FindIntegrationAnchors(
+    anchor.features = 60, dims = 1:5, k.anchor = 3, k.score = 10,
+    n.trees = 10, ...)))
+  a <- methods::slot(a, "anchors")
+  sort(paste(a$dataset1, a$cell1, a$dataset2, a$cell2))
+}
+
+.expect_anchors_like_stock <- function(...) {
+  patched <- .anchor_pairs(...)
+  stock <- autozyme::with_disabled(.anchor_pairs(...))
+  expect_gt(length(stock), 0L)
+  expect_gt(length(intersect(patched, stock)) / length(union(patched, stock)), 0.95)
+}
+
+test_that("FindIntegrationAnchors with anchor filtering matches vanilla", {
+  .skip_if_no_seurat()
+  .expect_anchors_like_stock(object.list = .make_two_hvg_seurats(),
+                             k.filter = 30, verbose = FALSE)
+})
+
+test_that("FindIntegrationAnchors with reciprocal PCA matches vanilla", {
+  .skip_if_no_seurat()
+  objs <- .make_two_hvg_seurats()
+  features <- Seurat::SelectIntegrationFeatures(objs, nfeatures = 60)
+  objs <- lapply(objs, function(o) autozyme::with_disabled(suppressWarnings(
+    Seurat::RunPCA(Seurat::ScaleData(o, features = features, verbose = FALSE),
+                   features = features, npcs = 10, verbose = FALSE))))
+  .expect_anchors_like_stock(object.list = objs, reduction = "rpca",
+                             k.filter = NA, verbose = FALSE)
+})
+
+test_that("FindIntegrationAnchors honors reference", {
+  .skip_if_no_seurat()
+  objs <- .make_two_hvg_seurats()
+  objs <- c(objs, SeuratObject::RenameCells(objs[[1]], add.cell.id = "c"))
+  # Seurat 5.4 applies `reference` only when verbose = TRUE.
+  .expect_anchors_like_stock(object.list = objs, reference = 1, k.filter = NA,
+                             verbose = TRUE)
+})

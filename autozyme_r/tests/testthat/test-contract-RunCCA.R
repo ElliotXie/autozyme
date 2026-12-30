@@ -120,3 +120,17 @@ test_that("an explicit svd.method goes to Seurat", {
   expect_equal(Seurat::RunCCA(x, y, num.cc = 5, svd.method = "irlba"),
                Seurat::RunCCA(x, y, num.cc = 5, svd.method = "irlba", zyme = FALSE))
 })
+
+test_that("RunCCA on Seurat objects keeps the data layer and gene loadings", {
+  # Regression (2026-12-30): both were dropped from the merged object.
+  .skip_if_no_seurat()
+  obj1 <- .make_scaled_seurat()
+  obj2 <- SeuratObject::RenameCells(obj1, add.cell.id = "b")
+  run <- function() suppressWarnings(suppressMessages(
+    Seurat::RunCCA(obj1, obj2, num.cc = 5, verbose = FALSE)))
+  patched <- run()
+  stock <- autozyme::with_disabled(run())
+  expect_setequal(SeuratObject::Layers(patched), SeuratObject::Layers(stock))
+  expect_equal(dim(SeuratObject::Loadings(patched, "cca", projected = TRUE)),
+               dim(SeuratObject::Loadings(stock, "cca", projected = TRUE)))
+})
