@@ -18,10 +18,12 @@ from __future__ import annotations
 
 import pytest
 
+from .._upstream import import_upstream
+
 np = pytest.importorskip("numpy")
-xr = pytest.importorskip("xarray")
+xr = import_upstream("xarray")
 pd = pytest.importorskip("pandas")
-pytest.importorskip("xclim")
+import_upstream("xclim")
 
 
 @pytest.fixture(autouse=True)

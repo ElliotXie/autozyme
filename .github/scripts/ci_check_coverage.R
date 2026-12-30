@@ -21,7 +21,7 @@ KNOWN_SPLITS <- list(
   seurat = c(
     "FindAllMarkers", "FindIntegrationAnchors", "FindNeighbors",
     "FindVariableFeatures", "NormalizeData", "RunCCA", "RunPCA",
-    "ScaleData", "SCTransform", "seurat-s3-stragglers"
+    "ScaleData", "SCTransform", "seurat-on-disk", "seurat-s3-stragglers"
   )
 )
 

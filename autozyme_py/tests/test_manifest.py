@@ -26,9 +26,19 @@ from autozyme._core import (
 )
 from autozyme._subsets import UPSTREAMS
 
+from ._upstream import upstream_import_error
+
 
 def _is_installed(name: str) -> bool:
     return _probe_patch_installed(name)[0]
+
+
+def _skip_if_upstream_broken(name: str) -> None:
+    """The probe only finds the package; it may still fail to import here.
+    That is an environment problem, not a patch bug."""
+    broken = upstream_import_error(UPSTREAMS[name])
+    if broken:
+        pytest.skip(broken)
 
 
 def _skip_if_strict_version_incompatible(name: str) -> None:
@@ -47,12 +57,9 @@ def test_submodule_registers_under_its_own_name(name):
         pytest.skip(f"upstream for {name!r} not installed")
     try:
         _import_submodule(name)
-    except ImportError as e:
-        # find_spec-based probe says "installed" but the actual import
-        # chain fails (e.g. ABI mismatch in a transitive C extension).
-        # That's an upstream env issue, not a patch bug — skip cleanly.
-        pytest.skip(f"upstream for {name!r} importable per probe but "
-                    f"fails at import: {e}")
+    except Exception:
+        _skip_if_upstream_broken(name)
+        raise
     assert name in _REGISTRY, (
         f"autozyme.{name} imported but did not register a patch named "
         f"{name!r}. Check register_patch(name=...) inside "
@@ -99,9 +106,9 @@ def test_tested_upstream_versions_schema(name):
         pytest.skip(f"upstream for {name!r} not installed")
     try:
         _import_submodule(name)
-    except ImportError as e:
-        pytest.skip(f"upstream for {name!r} importable per probe but "
-                    f"fails at import: {e}")
+    except Exception:
+        _skip_if_upstream_broken(name)
+        raise
     patch = _REGISTRY[name]
     versions = patch.tested_upstream_versions
     if versions is None:
@@ -128,11 +135,13 @@ def test_activate_binds_every_declared_target(name):
         pytest.skip(f"upstream for {name!r} not installed")
     try:
         ok = autozyme.activate(name)
-    except ImportError as e:
-        pytest.skip(f"upstream for {name!r} importable per probe but "
-                    f"fails at import: {e}")
+    except Exception:
+        _skip_if_upstream_broken(name)
+        raise
     try:
         _skip_if_strict_version_incompatible(name)
+        if ok is not True:
+            _skip_if_upstream_broken(name)
         assert ok is True, (
             f"activate({name!r}) returned False even though the upstream "
             f"probe reports installed — likely a wrong dotted path in "

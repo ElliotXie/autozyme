@@ -12,7 +12,7 @@ from autozyme._threads import auto_threads
 @pytest.fixture(autouse=True)
 def _reset_state(monkeypatch):
     """Each test gets a clean env + module option state."""
-    monkeypatch.delenv("AUTOZYMER_THREADS", raising=False)
+    _clear_thread_env(monkeypatch)
     # Clear the module-level option set by set_threads()
     import autozyme._threads as _t
     saved = _t._AUTOZYME_THREADS_OPTION
@@ -22,7 +22,7 @@ def _reset_state(monkeypatch):
 
 
 def test_env_var_wins(monkeypatch):
-    monkeypatch.setenv("AUTOZYMER_THREADS", "4")
+    monkeypatch.setenv("AUTOZYME_THREADS", "4")
     assert auto_threads() == 4
     assert auto_threads(cap=2) == 4   # env wins over cap
     assert auto_threads(cap=100) == 4
@@ -41,8 +41,15 @@ def test_option_wins_over_cap():
             os.environ.pop(v, None)
 
 
+def test_legacy_env_spelling_is_last_resort(monkeypatch):
+    monkeypatch.setenv("AUTOZYMER_THREADS", "4")
+    assert auto_threads() == 4
+    monkeypatch.setenv("AUTOZYME_THREADS", "6")
+    assert auto_threads() == 6
+
+
 def test_env_wins_over_option(monkeypatch):
-    monkeypatch.setenv("AUTOZYMER_THREADS", "7")
+    monkeypatch.setenv("AUTOZYME_THREADS", "7")
     autozyme.set_threads(3)
     try:
         assert auto_threads() == 7
@@ -66,7 +73,7 @@ def test_default_path_no_override_no_cap():
 
 
 def test_invalid_env_falls_through(monkeypatch):
-    monkeypatch.setenv("AUTOZYMER_THREADS", "not-a-number")
+    monkeypatch.setenv("AUTOZYME_THREADS", "not-a-number")
     autozyme.set_threads(3)
     try:
         # invalid env → falls through to option
@@ -79,7 +86,7 @@ def test_invalid_env_falls_through(monkeypatch):
 
 
 def test_zero_env_falls_through(monkeypatch):
-    monkeypatch.setenv("AUTOZYMER_THREADS", "0")
+    monkeypatch.setenv("AUTOZYME_THREADS", "0")
     autozyme.set_threads(4)
     try:
         assert auto_threads() == 4
@@ -111,7 +118,7 @@ def test_default_capped_at_16():
 
 def test_env_bypasses_16_ceiling(monkeypatch):
     # CI thread sweeps need to be able to test counts > 16.
-    monkeypatch.setenv("AUTOZYMER_THREADS", "32")
+    monkeypatch.setenv("AUTOZYME_THREADS", "32")
     assert auto_threads() == 32
 
 

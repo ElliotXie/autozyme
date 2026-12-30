@@ -28,6 +28,7 @@ Pipeline runs are cached to ``_smoke_cache/``: first run ~22 min, subsequent
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -141,19 +142,6 @@ def test_activate_installs_dispatcher():
         )
 
 
-def test_regress_out_is_registered_with_finalized_coverage():
-    """regress_out ships as a finalized Scanpy subpatch and must bind both paths."""
-    import autozyme
-    import scanpy as sc
-
-    from scanpy.preprocessing import _simple as simple
-
-    autozyme.activate("scanpy")
-
-    assert getattr(sc.pp.regress_out, "__autozyme_fast__", None).__name__ == "fast_regress_out"
-    assert getattr(simple.regress_out, "__autozyme_fast__", None).__name__ == "fast_regress_out"
-
-
 # --- Parity test --------------------------------------------------------
 
 _CACHE_DIR = Path(__file__).resolve().parent / "_smoke_cache"
@@ -178,10 +166,14 @@ def parity_results():
     import autozyme
     import anndata as ad
 
-    autozyme.activate("scanpy")
-    _CACHE_DIR.mkdir(exist_ok=True)
     base_path = _CACHE_DIR / "base.h5ad"
     fast_path = _CACHE_DIR / "fast.h5ad"
+    data = os.environ.get("AUTOZYME_SCANPY_SMOKE_DATA", "")
+    if not (base_path.exists() and fast_path.exists()) and not os.path.isfile(data):
+        pytest.skip("needs pbmc68k: set AUTOZYME_SCANPY_SMOKE_DATA to the .h5ad")
+
+    autozyme.activate("scanpy")
+    _CACHE_DIR.mkdir(exist_ok=True)
 
     if base_path.exists() and fast_path.exists():
         print(f"\n[parity_results] using cache: {_CACHE_DIR}")

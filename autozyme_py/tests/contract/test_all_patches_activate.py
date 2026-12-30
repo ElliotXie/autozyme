@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import pytest
 
+from .._upstream import upstream_import_error
+
 
 def _list_patches():
     """Pull the shipped-patch list from autozyme. Defers the import so
@@ -49,6 +51,34 @@ def _strict_version_incompatibility(name: str) -> str | None:
 
     _import_submodule(name)
     return _strict_version_error(_REGISTRY[name])
+
+
+def _activate_or_skip(name: str) -> bool:
+    """Activate ``name``; skip if the version is unsupported or upstream is broken.
+
+    Upstreams are imported only after a failure, so a passing activation keeps
+    the import order users get, and a patch that fails while its upstream
+    imports cleanly still fails the test.
+    """
+    import autozyme
+    from autozyme._subsets import UPSTREAMS
+
+    error, result = None, False
+    try:
+        strict_err = _strict_version_incompatibility(name)
+        if not strict_err:
+            result = autozyme.activate(name)
+    except Exception as e:
+        error, strict_err = e, None
+    if strict_err:
+        pytest.skip(strict_err)
+    if error is not None or result is not True:
+        broken = upstream_import_error(UPSTREAMS.get(name, [name]))
+        if broken:
+            pytest.skip(broken)
+        if error is not None:
+            raise error
+    return result
 
 
 @pytest.fixture(autouse=True)
@@ -82,11 +112,7 @@ def test_patch_activate_smoke(patch_name):
     installed, err = _is_upstream_installed(patch_name)
     if not installed:
         pytest.skip(f"upstream missing for {patch_name!r}: {err}")
-    strict_err = _strict_version_incompatibility(patch_name)
-    if strict_err:
-        pytest.skip(strict_err)
-
-    result = autozyme.activate(patch_name)
+    result = _activate_or_skip(patch_name)
     assert result is True, (
         f"activate({patch_name!r}) returned {result!r} despite upstream "
         f"being detected as installed — registration / binding gap?"
@@ -105,11 +131,7 @@ def test_patch_activate_restore_roundtrip(patch_name):
     installed, err = _is_upstream_installed(patch_name)
     if not installed:
         pytest.skip(f"upstream missing for {patch_name!r}: {err}")
-    strict_err = _strict_version_incompatibility(patch_name)
-    if strict_err:
-        pytest.skip(strict_err)
-
-    autozyme.activate(patch_name)
+    _activate_or_skip(patch_name)
     autozyme.deactivate(patch_name)
     assert autozyme.status().get(patch_name) == "inactive", (
         f"after deactivate({patch_name!r}), status still reports "
@@ -133,11 +155,7 @@ def test_patch_all_targets_bound(patch_name):
     installed, err = _is_upstream_installed(patch_name)
     if not installed:
         pytest.skip(f"upstream missing for {patch_name!r}: {err}")
-    strict_err = _strict_version_incompatibility(patch_name)
-    if strict_err:
-        pytest.skip(strict_err)
-
-    autozyme.activate(patch_name)
+    _activate_or_skip(patch_name)
     targets = autozyme.inspect(patch_name).get("targets", [])
     assert targets, f"{patch_name!r}: inspect() reports no targets"
     unbound = [t for t in targets if not t.get("currently_bound_to_fast")]

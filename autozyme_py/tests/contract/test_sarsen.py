@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import pytest
 
+from .._upstream import import_upstream
+
 np = pytest.importorskip("numpy")
-xr = pytest.importorskip("xarray")
-pytest.importorskip("sarsen")
-pytest.importorskip("xarray_sentinel")
+xr = import_upstream("xarray")
+import_upstream("sarsen")
+import_upstream("xarray_sentinel")
 
 
 @pytest.fixture(autouse=True)
