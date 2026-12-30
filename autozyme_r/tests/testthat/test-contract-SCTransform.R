@@ -58,3 +58,27 @@ test_that("SCTransform zyme=FALSE matches patched SCT counts", {
                                       layer = "counts")
   expect_equal(dim(cnt_p), dim(cnt_v))
 })
+
+test_that("SCTransform on split layers matches vanilla", {
+  # Regression (2026-12-30): the fast path asked for a single counts matrix and
+  # failed on assays split by sample, where Seurat fits one model per layer.
+  .skip_if_no_seurat()
+  testthat::skip_if_not_installed("sctransform")
+  set.seed(1)
+  counts <- matrix(stats::rnbinom(300 * 400, mu = 3, size = 5), nrow = 300,
+                   dimnames = list(paste0("g", 1:300), paste0("c", 1:400)))
+  obj <- suppressWarnings(
+    Seurat::CreateSeuratObject(methods::as(counts, "CsparseMatrix")))
+  obj[["RNA"]] <- split(obj[["RNA"]], f = rep(c("A", "B"), length.out = 400))
+  run <- function() {
+    sct <- suppressWarnings(
+      Seurat::SCTransform(obj, ncells = 200, verbose = FALSE))[["SCT"]]
+    list(models = length(methods::slot(sct, "SCTModel.list")),
+         counts = SeuratObject::GetAssayData(sct, layer = "counts"),
+         scale.data = SeuratObject::GetAssayData(sct, layer = "scale.data"),
+         features = SeuratObject::VariableFeatures(sct))
+  }
+  patched <- run()
+  expect_equal(patched$models, 2L)
+  expect_equal(patched, autozyme::with_disabled(run()))
+})

@@ -2396,7 +2396,14 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
         seed.use = seed.use, verbose = verbose, ...)))
     }
     extra_args <- list(...)
-    fast_path_ok <- isTRUE(zyme) &&
+    # The fast path models one in-memory counts matrix. Seurat fits a model per
+    # layer after split(), and samples on-disk counts before computing residuals
+    # for every cell, so both go back to it.
+    assay_obj <- object[[assay]]
+    one_counts_layer <- !inherits(assay_obj, "Assay5") ||
+      length(SeuratObject::Layers(assay_obj, search = "counts")) == 1L
+    fast_path_ok <- isTRUE(zyme) && one_counts_layer &&
+      !.seurat_data_on_disk(object, assay) &&
       .seurat_sct_supported_default_path(
         n_cells = ncol(object[[assay]]),
         reference.SCT.model = reference.SCT.model,
