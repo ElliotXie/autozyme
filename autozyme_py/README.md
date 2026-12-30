@@ -14,7 +14,7 @@ pip install autozyme
 
 ```python
 import autozyme
-# autozyme 0.3.5: 28 patches available, 6 subsets — autozyme.activate(<name>) to enable
+# autozyme 0.3.6: 28 patches available, 6 subsets — autozyme.activate(<name>) to enable
 
 autozyme.activate("scvelo")           # one patch, or a bundle like "scrna_core" / "epigenomics" / "phylogenetics"
 import scvelo as scv
@@ -110,7 +110,7 @@ autozyme.env_snapshot()                   # structured dict for provenance / Met
 [autozyme] activated cell2location -> 2 target(s) in cell2location 0.1.5
 ```
 
-In Methods: "We used autozyme v0.3.5 with the `cell2location` patch (tested against cell2location 0.1.5)."
+In Methods: "We used autozyme v0.3.6 with the `cell2location` patch (tested against cell2location 0.1.5)."
 
 ## License
 

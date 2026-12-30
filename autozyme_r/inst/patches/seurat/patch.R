@@ -36,6 +36,29 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
     if (!is.null(turbo)) isTRUE(turbo) else isTRUE(zyme)
   }
 
+  # BPCells / DelayedArray-backed assays store an on-disk IterableMatrix. The
+  # in-memory fast kernels would MATERIALIZE it (e.g. NormalizeData on a 2M-cell
+  # BPCells matrix balloons from 1.6 GB to 77 GB and OOM-crashes), so the fast
+  # path MUST fall back to the stock streaming route for these. Class checks
+  # only -- never materializes. `x` may be a matrix, an Assay5, or a Seurat obj.
+  .seurat_data_on_disk <- function(x, assay = NULL) {
+    if (inherits(x, c("IterableMatrix", "DelayedMatrix", "DelayedArray"))) return(TRUE)
+    tryCatch({
+      if (inherits(x, "Seurat")) {
+        assay <- if (is.null(assay)) SeuratObject::DefaultAssay(x) else assay[1L]
+        x <- methods::slot(x, "assays")[[assay]]
+      }
+      # Read the raw `layers` slot directly (zero-copy class check). NOT
+      # SeuratObject::LayerData(), which on an Assay5 does an O(nnz) materialized
+      # subset/copy -- that would add a full-matrix copy to every fast-path call.
+      # v3 Assay has no `layers` slot -> FALSE (harmless: on-disk backing is v5-
+      # only and the call sites already exclude v3 via their own Assay5 checks).
+      if (is.null(x) || !("layers" %in% methods::slotNames(x))) return(FALSE)
+      any(vapply(methods::slot(x, "layers"), function(L)
+        inherits(L, c("IterableMatrix", "DelayedMatrix", "DelayedArray")), logical(1)))
+    }, error = function(e) FALSE)
+  }
+
   # ── NormalizeData ────────────────────────────────────────────────────────
 
   fast_NormalizeData_Seurat <- function(object,
@@ -64,7 +87,8 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
       is.numeric(margin) && length(margin) == 1L &&
       is.finite(margin) && margin == 1 &&
       is.null(block.size) &&
-      length(dots_call) == 0L
+      length(dots_call) == 0L &&
+      !.seurat_data_on_disk(object, assay)
     if (!fast_path_ok) {
       return(fallback())
     }
@@ -217,8 +241,10 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
     # Fast path needs a v5 Assay5 with a unified "counts" layer. Multi-layer
     # v5 assays (after `split()`) have counts.<group> instead; v3 Assay has no
     # layers slot at all. Either case → turbo kernel deref NULL. Defer.
+    # BPCells/DelayedArray on-disk counts would materialize in the kernel → defer.
     if (!inherits(object, "Assay5") ||
-        !("counts" %in% SeuratObject::Layers(object))) {
+        !("counts" %in% SeuratObject::Layers(object)) ||
+        .seurat_data_on_disk(object)) {
       return(with_disabled(.seurat_orig_FindVariableFeatures_StdAssay(
         object = object, method = method, nfeatures = nfeatures,
         layer = layer, span = span, clip = clip, key = key,
@@ -299,10 +325,12 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
                                      min.cells.to.block = 3000, verbose = TRUE,
                                      zyme = TRUE, turbo = NULL, ...) {
     zyme <- .seurat_zyme_flag(zyme, turbo)
-    # Fast path only handles the default scale+center+linear case.
+    # Fast path only handles the default scale+center+linear case (and an
+    # in-memory data layer -- BPCells/DelayedArray would materialize).
     fast_path_ok <- isTRUE(zyme) && is.null(vars.to.regress) &&
                     is.null(split.by) && identical(model.use, "linear") &&
-                    isFALSE(use.umi) && isTRUE(do.scale) && isTRUE(do.center)
+                    isFALSE(use.umi) && isTRUE(do.scale) && isTRUE(do.center) &&
+                    !.seurat_data_on_disk(object, assay)
     if (!fast_path_ok) {
       return(.seurat_orig_ScaleData_Seurat(
         object = object, features = features, assay = assay,
@@ -1244,7 +1272,10 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
     # Scope guard: approx=FALSE asks for the exact (prcomp) decomposition; the
     # Gram+eigh fast path does not honor it, so fall back. Additive — for the
     # default approx=TRUE call this is FALSE and the fast path runs unchanged.
-    if (!isTRUE(zyme) || isTRUE(rev.pca) || !isTRUE(approx)) {
+    # A BPCells/DelayedArray `object` would be materialized by as.matrix() below
+    # (OOM at scale) -> defer to upstream, which streams it.
+    if (!isTRUE(zyme) || isTRUE(rev.pca) || !isTRUE(approx) ||
+        .seurat_data_on_disk(object)) {
       return(.seurat_orig_RunPCA_default(
         object = object, assay = assay, npcs = npcs, rev.pca = rev.pca,
         weight.by.var = weight.by.var, verbose = verbose,
@@ -1347,7 +1378,8 @@ if (requireNamespace("Seurat", quietly = TRUE) &&
     # (not at the .default layer, which only receives a bare matrix and would
     # error on missing dimnames), so the output contract is preserved. The
     # default layer="scale.data" / approx=TRUE call is FALSE here (unchanged).
-    if (!isTRUE(zyme) ||
+    # On-disk layers also go back here, while the names are still attached.
+    if (!isTRUE(zyme) || .seurat_data_on_disk(object) ||
         (!is.null(layer) && !identical(as.character(layer), "scale.data")) ||
         isFALSE(list(...)[["approx"]])) {
       # upstream .StdAssay → RunPCA.default (patched); wrap to honor zyme=FALSE
